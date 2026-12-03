@@ -1,0 +1,81 @@
+Minecraft 26.1.2
+A/B
+	- fabricloader 0.20.1
+	- litematica 0.27.15
+	- malilib 0.28.13
+	- minecraft 26.1.2
+ARMOR_PROBE bypass=false invisible=false arms=true leg=Rotations[x=-62.0, y=-15.5, z=0.0] empty=true E: 00/05, B: 00
+ARMOR_PROBE bypass=false invisible=false arms=true leg=Rotations[x=-91.0, y=-15.0, z=-1.0] empty=true E: 00/05, B: 00
+ARMOR_PROBE bypass=false invisible=false arms=true leg=Rotations[x=-1.0, y=0.0, z=-1.0] empty=true E: 00/05, B: 00
+ARMOR_PROBE bypass=false invisible=false arms=true leg=Rotations[x=-91.0, y=-30.0, z=-1.0] empty=true E: 00/05, B: 00
+ARMOR_PROBE bypass=true invisible=false arms=true leg=Rotations[x=-62.0, y=-15.5, z=0.0] empty=true E: 05/05, B: 00
+ARMOR_PROBE bypass=true invisible=false arms=true leg=Rotations[x=-91.0, y=-15.0, z=-1.0] empty=true E: 05/05, B: 00
+ARMOR_PROBE bypass=true invisible=false arms=true leg=Rotations[x=-1.0, y=0.0, z=-1.0] empty=true E: 05/05, B: 00
+ARMOR_PROBE bypass=true invisible=false arms=true leg=Rotations[x=-91.0, y=-30.0, z=-1.0] empty=true E: 05/05, B: 00
+BUILD SUCCESSFUL in 1m 6s
+0.1.2 release JAR
+	- fabricloader 0.20.1
+	- litematica 0.27.15
+	- litematica_fix 0.1.2+mc26.1.2
+	- malilib 0.28.13
+	- minecraft 26.1.2
+ARMOR_PROBE bypass=false invisible=false arms=true leg=Rotations[x=-62.0, y=-15.5, z=0.0] empty=true E: 05/08, B: 00
+ARMOR_PROBE bypass=false invisible=false arms=true leg=Rotations[x=-91.0, y=-15.0, z=-1.0] empty=true E: 05/08, B: 00
+ARMOR_PROBE bypass=false invisible=false arms=true leg=Rotations[x=-1.0, y=0.0, z=-1.0] empty=true E: 05/08, B: 00
+ARMOR_PROBE bypass=false invisible=false arms=true leg=Rotations[x=-91.0, y=-30.0, z=-1.0] empty=true E: 05/08, B: 00
+BUILD SUCCESSFUL in 1m 18s
+
+Minecraft 26.2
+A/B
+	- fabricloader 0.20.1
+	- litematica 0.28.9
+	- malilib 0.29.7
+	- minecraft 26.2
+ARMOR_PROBE bypass=false invisible=false arms=true leg=Rotations[x=-62.0, y=-15.5, z=0.0] empty=true E: 00/10, B: 00
+ARMOR_PROBE bypass=false invisible=false arms=true leg=Rotations[x=-91.0, y=-30.0, z=-1.0] empty=true E: 00/10, B: 00
+ARMOR_PROBE bypass=false invisible=false arms=true leg=Rotations[x=-91.0, y=-15.0, z=-1.0] empty=true E: 00/10, B: 00
+ARMOR_PROBE bypass=false invisible=false arms=true leg=Rotations[x=-1.0, y=0.0, z=-1.0] empty=true E: 00/10, B: 00
+ARMOR_PROBE bypass=true invisible=false arms=true leg=Rotations[x=-62.0, y=-15.5, z=0.0] empty=true E: 09/10, B: 00
+ARMOR_PROBE bypass=true invisible=false arms=true leg=Rotations[x=-91.0, y=-30.0, z=-1.0] empty=true E: 09/10, B: 00
+ARMOR_PROBE bypass=true invisible=false arms=true leg=Rotations[x=-91.0, y=-15.0, z=-1.0] empty=true E: 09/10, B: 00
+ARMOR_PROBE bypass=true invisible=false arms=true leg=Rotations[x=-1.0, y=0.0, z=-1.0] empty=true E: 09/10, B: 00
+BUILD SUCCESSFUL in 1m 9s
+0.1.2 release JAR
+	- fabricloader 0.20.1
+	- litematica 0.28.9
+	- litematica_fix 0.1.2+mc26.2
+	- malilib 0.29.7
+	- minecraft 26.2
+ARMOR_PROBE bypass=false invisible=false arms=true leg=Rotations[x=-62.0, y=-15.5, z=0.0] empty=true E: 07/08, B: 00
+ARMOR_PROBE bypass=false invisible=false arms=true leg=Rotations[x=-91.0, y=-15.0, z=-1.0] empty=true E: 07/08, B: 00
+ARMOR_PROBE bypass=false invisible=false arms=true leg=Rotations[x=-1.0, y=0.0, z=-1.0] empty=true E: 07/08, B: 00
+ARMOR_PROBE bypass=false invisible=false arms=true leg=Rotations[x=-91.0, y=-30.0, z=-1.0] empty=true E: 07/08, B: 00
+BUILD SUCCESSFUL in 1m 12s
+
+Minecraft 26.3
+A/B
+	- fabricloader 0.20.1
+	- litematica 0.29.2
+	- malilib 0.30.3
+	- minecraft 26.3
+ARMOR_PROBE bypass=false invisible=false arms=true leg=Rotations[x=-91.0, y=-15.0, z=-1.0] empty=true E: 00/10, B: 00
+ARMOR_PROBE bypass=false invisible=false arms=true leg=Rotations[x=-91.0, y=-30.0, z=-1.0] empty=true E: 00/10, B: 00
+ARMOR_PROBE bypass=false invisible=false arms=true leg=Rotations[x=-62.0, y=-15.5, z=0.0] empty=true E: 00/10, B: 00
+ARMOR_PROBE bypass=false invisible=false arms=true leg=Rotations[x=-1.0, y=0.0, z=-1.0] empty=true E: 00/10, B: 00
+ARMOR_PROBE bypass=true invisible=false arms=true leg=Rotations[x=-91.0, y=-15.0, z=-1.0] empty=true E: 08/10, B: 00
+ARMOR_PROBE bypass=true invisible=false arms=true leg=Rotations[x=-91.0, y=-30.0, z=-1.0] empty=true E: 08/10, B: 00
+ARMOR_PROBE bypass=true invisible=false arms=true leg=Rotations[x=-62.0, y=-15.5, z=0.0] empty=true E: 08/10, B: 00
+ARMOR_PROBE bypass=true invisible=false arms=true leg=Rotations[x=-1.0, y=0.0, z=-1.0] empty=true E: 08/10, B: 00
+BUILD SUCCESSFUL in 59s
+0.1.2 release JAR
+	- fabricloader 0.20.1
+	- litematica 0.29.2
+	- litematica_fix 0.1.2+mc26.3
+	- malilib 0.30.3
+	- minecraft 26.3
+ARMOR_PROBE bypass=false invisible=false arms=true leg=Rotations[x=-1.0, y=0.0, z=-1.0] empty=true E: 09/10, B: 00
+ARMOR_PROBE bypass=false invisible=false arms=true leg=Rotations[x=-62.0, y=-15.5, z=0.0] empty=true E: 09/10, B: 00
+ARMOR_PROBE bypass=false invisible=false arms=true leg=Rotations[x=-91.0, y=-30.0, z=-1.0] empty=true E: 09/10, B: 00
+ARMOR_PROBE bypass=false invisible=false arms=true leg=Rotations[x=-91.0, y=-15.0, z=-1.0] empty=true E: 09/10, B: 00
+BUILD SUCCESSFUL in 1m 38s
+
