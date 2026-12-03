@@ -3,7 +3,7 @@
   "id": "litematica_fix",
   "version": "${version}",
   "name": "Litematica Fix",
-  "description": "Keeps Servux schematic paste available when entity data sync is off.",
+  "description": "Keeps Servux paste available with entity sync off and restores entity previews in schematics with no blocks.",
   "environment": "client",
   "entrypoints": { "client": ["litematica.fix.LitematicaFix"], "modmenu": ["litematica.fix.LitematicaFixModMenu"] },
   "mixins": ["litematica_fix.mixins.json"],
@@ -16,3 +16,4 @@
     "fabric-networking-api-v1": "*"
   }
 }
+

@@ -2,6 +2,7 @@
   "required": true,
   "package": "litematica.fix.mixin",
   "compatibilityLevel": "JAVA_25",
-  "client": ["ServuxPasteRoutingMixin", "ServuxPasteStorageMixin", "ServuxPastePacketsMixin", "KeyboardMixin"],
+  "client": ["ServuxPasteRoutingMixin", "ServuxPasteStorageMixin", "ServuxPastePacketsMixin", "KeyboardMixin", "SchematicEntityPreviewMixin"],
   "injectors": { "defaultRequire": 1 }
 }
+
