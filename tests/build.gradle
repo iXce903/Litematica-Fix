@@ -5,11 +5,11 @@ def cold = scenario == 'cold'
 def patched = scenario in ['patched', 'cold', 'disabled']
 def dedicated = providers.gradleProperty('dedicated').isPresent()
 def runId = providers.gradleProperty('runId').get()
-def testRoot = providers.gradleProperty('testRoot').map { file(it).absolutePath }.orElse(file('../.local').absolutePath).get()
+def testRoot = providers.gradleProperty('testRoot').orElse('D:/Minecraft-Test/Litematica-Fix/26.x').get()
 def deps = file("${testRoot}/dependencies")
 def exchange = file("${testRoot}/exchange/${game}/${runId}")
 def clientDir = "${testRoot}/clients/${game}/${runId}"
-def serverDir = providers.gradleProperty('serverDirectory').map { file(it).absolutePath }.orElse(file("${testRoot}/server").absolutePath).get()
+def serverDir = providers.gradleProperty('serverDirectory').orElse('D:/Minecraft-Test/Litematica-Fix/investigation/servux-probe/run-dedicated').get()
 def target = new Properties()
 file("../versions/${game}/gradle.properties").withInputStream { target.load(it) }
 
@@ -28,7 +28,7 @@ dependencies {
         runtimeOnly files(new File(deps, "servux-fabric-${game}-${target.servux}.jar"))
         if (game == '26.3') runtimeOnly files(new File(deps, 'fabric-api-0.168.0+26.3.jar'))
     } else if (patched) {
-        runtimeOnly files("../dist/litematica-fix-0.1.1+mc${game}.jar")
+        runtimeOnly files("../dist/litematica-fix-0.1.2+mc${game}.jar")
     }
 }
 java { sourceCompatibility = targetCompatibility = JavaVersion.VERSION_25 }
@@ -71,3 +71,4 @@ tasks.named('runServer', JavaExec) {
         if (!exchange.mkdirs()) throw new GradleException("Use a fresh runId. ${exchange} already exists.")
     }
 }
+
