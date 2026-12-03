@@ -1,0 +1,3 @@
+e53a8cfc643b34812199d8c9eaffcf31fd7126f4881cbbcfeba2d94f9ac00f85  litematica-fix-0.1.2+mc26.1.2.jar
+dacdd8beb433d57764661f2f29c530184dc3a8edd3d6f0d898b5c842f69c303f  litematica-fix-0.1.2+mc26.2.jar
+12e89f84385d1e0a61048e770438d1da52bc136e5cf641969f4f503caeb447ce  litematica-fix-0.1.2+mc26.3.jar
