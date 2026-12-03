@@ -1,7 +1,7 @@
 plugins { id 'net.fabricmc.fabric-loom' }
 
 def game = project.name
-version = "0.1.1+mc${game}"
+version = "0.1.2+mc${game}"
 group = 'litematica.fix'
 base.archivesName = 'litematica-fix'
 sourceSets.main {
@@ -10,7 +10,7 @@ sourceSets.main {
 }
 
 repositories { maven { url = 'https://api.modrinth.com/maven' } }
-def localJars = providers.gradleProperty('upstreamJars').map { rootProject.file(it) }
+def localJars = providers.gradleProperty('upstreamJars').map { file(it) }
 dependencies {
     minecraft "com.mojang:minecraft:${game}"
     implementation 'net.fabricmc:fabric-loader:0.20.1'
@@ -40,3 +40,4 @@ tasks.withType(AbstractArchiveTask).configureEach {
     preserveFileTimestamps = false
     reproducibleFileOrder = true
 }
+
