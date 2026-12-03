@@ -1,0 +1,1 @@
+{"required":true,"package":"probe","compatibilityLevel":"JAVA_25","mixins":["ServerProbe"],"client":["ClientProbe"],"injectors":{"defaultRequire":1}}

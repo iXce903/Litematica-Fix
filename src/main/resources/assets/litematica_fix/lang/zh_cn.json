@@ -1,0 +1,4 @@
+{
+  "litematica_fix.config.fixServuxPasteRouting": "关闭实体同步时保留 Servux 粘贴",
+  "litematica_fix.config.save_error": "无法保存配置。"
+}

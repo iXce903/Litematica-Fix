@@ -1,0 +1,23 @@
+=== Client ===
+[14:04:46] [main/INFO] (FabricLoader/GameProvider) Loading Minecraft 26.2 with Fabric Loader 0.20.1
+	- fix002_probe 1.0
+[14:04:54] [Render thread/INFO] (Litematica Fix) [FIX-002] Independent Servux paste routing: true
+[14:05:05] [Render thread/INFO] (litematica) [DEBUG] LitematicDataChannel: Connected to: servux-fabric-26.2-0.11.6
+[14:05:10] [Render thread/INFO] (Minecraft) [STDOUT]: FIX002_PROBE paste sync=true
+[14:05:10] [Render thread/INFO] (litematica) [DEBUG] Found a Servux server, I am sending the Schematic Placement to it.
+[14:05:18] [Render thread/INFO] (Minecraft) [STDOUT]: FIX002_PROBE paste sync=false
+[14:05:18] [Render thread/INFO] (litematica) [DEBUG] Found a Servux server, I am sending the Schematic Placement to it.
+[14:05:23] [Render thread/INFO] (Minecraft) [STDOUT]: FIX002_PROBE fixture unchanged and dedicated server assertions passed
+BUILD SUCCESSFUL in 40s
+=== Dedicated server ===
+[14:04:33] [main/INFO] (FabricLoader/GameProvider) Loading Minecraft 26.2 with Fabric Loader 0.20.1
+	- fix002_probe 1.0
+[14:04:42] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[fix002_probe_rollback]'/minecraft:overworld
+[14:04:42] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[fix002_probe_rollback]'/minecraft:the_nether
+[14:04:42] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[fix002_probe_rollback]'/minecraft:the_end
+FIX002_PROBE server sync=on nested=2 expected=2
+FIX002_PROBE server sync=off nested=2 expected=2
+[14:05:24] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[fix002_probe_rollback]'/minecraft:overworld
+[14:05:24] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[fix002_probe_rollback]'/minecraft:the_nether
+[14:05:24] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[fix002_probe_rollback]'/minecraft:the_end
+BUILD SUCCESSFUL in 53s

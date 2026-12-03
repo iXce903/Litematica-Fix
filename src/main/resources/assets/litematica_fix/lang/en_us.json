@@ -1,0 +1,4 @@
+{
+  "litematica_fix.config.fixServuxPasteRouting": "Keep Servux paste available without entity sync",
+  "litematica_fix.config.save_error": "Could not save the configuration."
+}

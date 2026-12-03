@@ -1,0 +1,73 @@
+plugins { id 'net.fabricmc.fabric-loom' version '1.19.4' }
+def game = providers.gradleProperty('game').orElse('26.3').get()
+def scenario = providers.gradleProperty('scenario').orElse('baseline').get()
+def cold = scenario == 'cold'
+def patched = scenario in ['patched', 'cold', 'disabled']
+def dedicated = providers.gradleProperty('dedicated').isPresent()
+def runId = providers.gradleProperty('runId').get()
+def testRoot = providers.gradleProperty('testRoot').map { file(it).absolutePath }.orElse(file('../.local').absolutePath).get()
+def deps = file("${testRoot}/dependencies")
+def exchange = file("${testRoot}/exchange/${game}/${runId}")
+def clientDir = "${testRoot}/clients/${game}/${runId}"
+def serverDir = providers.gradleProperty('serverDirectory').map { file(it).absolutePath }.orElse(file("${testRoot}/server").absolutePath).get()
+def target = new Properties()
+file("../versions/${game}/gradle.properties").withInputStream { target.load(it) }
+
+def loader = providers.gradleProperty('loader').orElse('0.20.1').get()
+def litematica = providers.gradleProperty('testLitematica').orElse(target.litematica).get()
+def malilib = providers.gradleProperty('testMalilib').orElse(target.malilib).get()
+
+dependencies {
+    minecraft "com.mojang:minecraft:${game}"
+    implementation "net.fabricmc:fabric-loader:${loader}"
+    add(dedicated ? 'compileOnly' : 'implementation', files(
+        new File(deps, "litematica-fabric-${game}-${litematica}.jar"),
+        new File(deps, "malilib-fabric-${game}-${malilib}.jar")
+    ))
+    if (dedicated) {
+        runtimeOnly files(new File(deps, "servux-fabric-${game}-${target.servux}.jar"))
+        if (game == '26.3') runtimeOnly files(new File(deps, 'fabric-api-0.168.0+26.3.jar'))
+    } else if (patched) {
+        runtimeOnly files("../dist/litematica-fix-0.1.1+mc${game}.jar")
+    }
+}
+java { sourceCompatibility = targetCompatibility = JavaVersion.VERSION_25 }
+
+loom.runs {
+    client {
+        runDir clientDir
+        programArgs '--username', 'TestGuest'
+        vmArg "-Dprobe.cold=${cold}"
+        vmArg "-Dprobe.expectFix=${patched && scenario != 'disabled'}"
+        vmArg "-Dprobe.fixture=" + file('fixtures/entities-and-container-4440.litematic').absolutePath
+    }
+    server {
+        server()
+        runDir serverDir
+        programArgs 'nogui', '--world', "fix002-${game}-${runId}"
+    }
+}
+loom.runs.configureEach {
+    vmArg "-Dprobe.exchange=" + exchange.absolutePath
+    vmArg "-Dfabric.modsFolder=${testRoot}/empty-mods"
+}
+tasks.named('runClient', JavaExec) {
+    doFirst {
+        def options = file("${clientDir}/options.txt")
+        options.parentFile.mkdirs()
+        if (!options.exists()) options.text = 'onboardAccessibility:false\npauseOnLostFocus:false\nrenderDistance:4\nsimulationDistance:5\nmaxFps:45\n'
+        def config = file("${clientDir}/config/litematica_fix.properties")
+        config.parentFile.mkdirs()
+        config.text = "fixServuxPasteRouting=${scenario != 'disabled'}\n"
+    }
+}
+tasks.named('runServer', JavaExec) {
+    doFirst {
+        def settings = new Properties()
+        file("${serverDir}/server.properties").withInputStream { settings.load(it) }
+        if (settings.getProperty('server-ip') != '127.0.0.1' || settings.getProperty('server-port') != '25936') {
+            throw new GradleException('Expected existing loopback-only test server on 127.0.0.1:25936')
+        }
+        if (!exchange.mkdirs()) throw new GradleException("Use a fresh runId. ${exchange} already exists.")
+    }
+}
