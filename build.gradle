@@ -1,0 +1,11 @@
+plugins { id 'net.fabricmc.fabric-loom' version '1.19.4' apply false }
+
+tasks.register('buildAndCollect', Copy) {
+    group = 'build'
+    description = 'Builds each Minecraft target and collects the three client JARs.'
+    dependsOn subprojects.collect { "${it.path}:build" }
+    subprojects.each { target ->
+        from(target.layout.buildDirectory.dir('libs')) { include 'litematica-fix-*.jar' }
+    }
+    into layout.projectDirectory.dir('dist')
+}

@@ -1,0 +1,42 @@
+plugins { id 'net.fabricmc.fabric-loom' }
+
+def game = project.name
+version = "0.1.1+mc${game}"
+group = 'litematica.fix'
+base.archivesName = 'litematica-fix'
+sourceSets.main {
+    java.setSrcDirs([rootProject.file('src/main/java')])
+    resources.setSrcDirs([rootProject.file('src/main/resources')])
+}
+
+repositories { maven { url = 'https://api.modrinth.com/maven' } }
+def localJars = providers.gradleProperty('upstreamJars').map { rootProject.file(it) }
+dependencies {
+    minecraft "com.mojang:minecraft:${game}"
+    implementation 'net.fabricmc:fabric-loader:0.20.1'
+    if (localJars.isPresent()) {
+        def folder = localJars.get()
+        compileOnly files(new File(folder, "litematica-fabric-${game}-${litematica}.jar"),
+                new File(folder, "malilib-fabric-${game}-${malilib}.jar"),
+                new File(folder, "fabric-networking-api-v1-${networking}.jar"),
+                new File(folder, "modmenu-${modmenu}.jar"))
+    } else {
+        compileOnly "maven.modrinth:litematica:${litematicaId}"
+        compileOnly "maven.modrinth:modmenu:${modmenuId}"
+        compileOnly "maven.modrinth:malilib:${malilibId}"
+        compileOnly "net.fabricmc.fabric-api:fabric-networking-api-v1:${networking}"
+    }
+}
+java {
+    sourceCompatibility = targetCompatibility = JavaVersion.VERSION_25
+}
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+processResources {
+    def metadata = [version: project.version, minecraft: game, litematicaRange: project.litematicaRange, malilibRange: project.malilibRange]
+    inputs.properties metadata
+    filesMatching('fabric.mod.json') { expand(metadata) }
+}
+tasks.withType(AbstractArchiveTask).configureEach {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}

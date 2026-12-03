@@ -1,0 +1,13 @@
+pluginManagement {
+    repositories {
+        maven { url = 'https://maven.fabricmc.net/' }
+        gradlePluginPortal()
+        mavenCentral()
+    }
+}
+rootProject.name = 'litematica-fix-26'
+['26.1.2', '26.2', '26.3'].each { game ->
+    include game
+    project(":${game}").projectDir = file("versions/${game}")
+    project(":${game}").buildFileName = '../../version.gradle'
+}
