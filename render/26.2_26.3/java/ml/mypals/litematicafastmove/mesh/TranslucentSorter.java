@@ -24,7 +24,17 @@ public class TranslucentSorter {
 
     private int budget = FastMoveConfig.TRANSLUCENT_RESORTS_PER_FRAME.getIntegerValue();
 
-    private TranslucentSorter() {}
+    private static long previous;
+    private final int mode = FastMoveConfig.SORT_MODE.getIntegerValue();
+
+    private TranslucentSorter() {
+        long now = System.nanoTime();
+        if (mode > 0 && budget > 0) {
+            int divisor = (now - previous > 33_333_333L ? 2 : 1) << (mode - 1);
+            budget = Math.max(1, budget / divisor);
+        }
+        previous = now;
+    }
 
     static TranslucentSorter forFrame() {
         return new TranslucentSorter();
@@ -36,6 +46,7 @@ public class TranslucentSorter {
 
         double dx = rx - sort.lastX, dy = ry - sort.lastY, dz = rz - sort.lastZ;
         double threshold = FastMoveConfig.TRANSLUCENT_RESORT_DISTANCE.getDoubleValue();
+        if (mode > 0 && rx * rx + rz * rz > 4096) threshold = Math.max(threshold, 1 << mode);
         if (!Double.isNaN(sort.lastX) && dx * dx + dy * dy + dz * dz <= threshold * threshold) return;
 
         this.budget--;

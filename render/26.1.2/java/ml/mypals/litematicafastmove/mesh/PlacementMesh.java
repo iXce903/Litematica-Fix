@@ -133,6 +133,7 @@ final class PlacementMesh {
     volatile BlockPos blockEntityBuildOrigin;
 
     //RenderThread only
+    final SectionVisibility visibility = new SectionVisibility();
     final Map<Long, GpuSection> active = new HashMap<>();
     int activeGeneration;
     BlockPos activeBuildOrigin;
@@ -144,6 +145,7 @@ final class PlacementMesh {
     void close() {
         this.active.values().forEach(GpuSection::close);
         this.active.clear();
+        visibility.clear();
         if (this.uploadingFull != null) {
             this.uploadingFull.discard();
             this.uploadingFull = null;

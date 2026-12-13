@@ -197,8 +197,53 @@ final class OverlayMeshBuilder {
     private static final boolean FAKE_LINES = OUTLINE.name().equals("FAKE_OUTLINE");
 
     private void drawModel(List<BlockStateModelPart> parts, BlockState state, Color4f color, float width, BufferBuilder lines) {
+        if (FAKE_LINES && color.a == 1f && parts.size() == 1 && isUnitCube(parts.getFirst())) {
+            drawCube(lines, color, width);
+            return;
+        }
         if (FAKE_LINES) RenderUtils.drawDebugBlockModelFakeOutlinesBatched(parts, state, relPos, color, 0, width, lines);
         else RenderUtils.drawDebugBlockModelOutlinesBatched(parts, state, relPos, color, 0, width, lines);
+    }
+
+    // Only collapse the twelve duplicate opaque edges of an exact six-face unit cube.
+    // Resource packs and non-cubic geometry retain the upstream model outline.
+    private static boolean isUnitCube(BlockStateModelPart part) {
+        if (!part.getQuads(null).isEmpty()) return false;
+        int edges = 0;
+        for (Direction face : fi.dy.masa.malilib.util.position.PositionUtils.ALL_DIRECTIONS) {
+            var quads = part.getQuads(face);
+            if (quads.size() != 1) return false;
+            var quad = quads.getFirst();
+            int previous = corner(quad.position(3));
+            for (int i = 0; i < 4; i++) {
+                int current = corner(quad.position(i));
+                if (previous < 0 || current < 0 || Integer.bitCount(previous ^ current) != 1) return false;
+                int axis = Integer.numberOfTrailingZeros(previous ^ current);
+                edges |= 1 << (axis * 8 + (previous & current));
+                previous = current;
+            }
+        }
+        return Integer.bitCount(edges) == 12;
+    }
+
+    private static int corner(org.joml.Vector3fc vertex) {
+        float x = vertex.x(), y = vertex.y(), z = vertex.z();
+        if ((x != 0 && x != 1) || (y != 0 && y != 1) || (z != 0 && z != 1)) return -1;
+        return (int)x | ((int)y << 1) | ((int)z << 2);
+    }
+
+    private void drawCube(BufferBuilder lines, Color4f color, float width) {
+        for (int axis = 1; axis <= 4; axis <<= 1) {
+            int dx = axis & 1, dy = (axis >> 1) & 1, dz = axis >> 2;
+            for (int start = 0; start < 8; start++) {
+                if ((start & axis) != 0) continue;
+                int x = relPos.getX() + (start & 1);
+                int y = relPos.getY() + ((start >> 1) & 1);
+                int z = relPos.getZ() + (start >> 2);
+                lines.addVertex(x, y, z).setColor(color.r, color.g, color.b, 1f).setNormal(dx, dy, dz).setLineWidth(width);
+                lines.addVertex(x + dx, y + dy, z + dz).setColor(color.r, color.g, color.b, 1f).setNormal(dx, dy, dz).setLineWidth(width);
+            }
+        }
     }
 
     private void drawEdge(Direction.Axis axis, int corner, Color4f color, float width, BufferBuilder lines) {

@@ -32,6 +32,52 @@ abstract class RenderProbe {
     @Unique private Path fixture;
     @Unique private byte[] original;
 
+    @Unique private int profile;
+    @Unique private long sampleStart, lastFrame;
+    @Unique private final java.util.ArrayList<Long> timings = new java.util.ArrayList<>();
+
+    @Inject(method = "runTick", at = @At("HEAD"))
+    private void benchmark(boolean tick, CallbackInfo ci) throws Exception {
+        if (phase != 21) return;
+        int limit = ((Minecraft)(Object)this).getFramerateLimitTracker().getFramerateLimit();
+        if (limit < 260) throw new AssertionError("Unexpected FPS cap: " + limit);
+        long now = System.nanoTime();
+        if (lastFrame != 0) timings.add(now - lastFrame);
+        else sampleStart = now;
+        lastFrame = now;
+        if (now - sampleStart < 10_000_000_000L) return;
+        timings.sort(Long::compare);
+        int n = timings.size();
+        System.out.printf(java.util.Locale.ROOT, "GRID frames=%d fps=%.2f p99_ms=%.2f%n",
+                n, n * 1e9 / (now - sampleStart), timings.get((int)(n * .99)) / 1e6);
+        TestClient.capture((Minecraft)(Object)this);
+        if (profile == 0 && Boolean.getBoolean("profiles")) {
+            var screen = net.minecraft.client.gui.screens.Screen.class;
+            var settings = screen.cast(Class.forName("litematica.fix.FixConfigScreen").getConstructor(screen).newInstance((Object) null));
+            fi.dy.masa.malilib.gui.GuiBase.openGui(settings);
+            var page = settings.getClass().getDeclaredField("performance");
+            page.setAccessible(true);
+            page.setBoolean(settings, true);
+            var preset = settings.getClass().getDeclaredMethod("applyPreset", int.class);
+            preset.setAccessible(true);
+            preset.invoke(settings, 2);
+            if (settings.children().size() < 9) throw new AssertionError("Missing performance controls");
+            var save = settings.getClass().getDeclaredMethod("save");
+            save.setAccessible(true);
+            save.invoke(settings);
+            System.out.println("GRID profile=performance");
+            profile++;
+            lastFrame = 0;
+            timings.clear();
+            phase = 20;
+            ticks = 300;
+            return;
+        }
+        System.out.println("GRID limit=" + limit);
+        phase = 22;
+        ticks = 0;
+    }
+
     @Inject(method = "tick", at = @At("TAIL"))
     private void probe(CallbackInfo ci) throws Exception {
         var mc = (Minecraft)(Object)this;
@@ -42,6 +88,22 @@ abstract class RenderProbe {
             mc.createWorldOpenFlows().createFreshLevel("render-"+System.nanoTime(), config,
                     new WorldOptions(1, false, false), WorldPresets::createNormalWorldDimensions, TestClient.screen(mc));
         } else if (phase == 1 && mc.level != null && mc.player != null && ++ticks >= 60) {
+            if (System.getProperty("grid") != null) {
+                var grid = Path.of(System.getProperty("grid"));
+                var model = LitematicaSchematic.createFromFile(grid.getParent(), grid.getFileName().toString());
+                origin = new BlockPos(0, 192, 0);
+                mc.getSingleplayerServer().submit(() -> {
+                    var sp = mc.getSingleplayerServer().getPlayerList().getPlayers().getFirst();
+                    sp.getAbilities().flying = true;
+                    sp.onUpdateAbilities();
+                    sp.connection.teleport(origin.getX()+0.5, 246, origin.getZ()-24.5, 0, 4);
+                }).join();
+                placement = SchematicPlacement.createFor(model, origin.west(128), "grid", true, true);
+                DataManager.getSchematicPlacementManager().addSchematicPlacement(placement, false);
+                ticks = 0;
+                phase = 20;
+                return;
+            }
             fixture = Path.of(System.getProperty("armor.fixture"));
             original = Files.readAllBytes(fixture);
             var schematic = LitematicaSchematic.createFromFile(fixture.getParent(), fixture.getFileName().toString());
@@ -57,6 +119,29 @@ abstract class RenderProbe {
             DataManager.getSchematicPlacementManager().addSchematicPlacement(placement, false);
             ticks = 0;
             phase = 2;
+        } else if (phase == 20 && ++ticks >= 400) {
+            var field = Class.forName("ml.mypals.litematicafastmove.mesh.PlacementMeshManager").getDeclaredField("MESHES");
+            field.setAccessible(true);
+            var mesh = ((java.util.Map<?,?>) field.get(null)).get(placement);
+            var active = mesh.getClass().getDeclaredField("active");
+            active.setAccessible(true);
+            int size = ((java.util.Map<?,?>) active.get(mesh)).size();
+            if (size < 1536 && ticks < 1600) return;
+            if (size != 1536) throw new AssertionError("Grid incomplete " + size);
+            if (Boolean.getBoolean("profiles")) {
+                var index = mesh.getClass().getDeclaredField("visibility");
+                index.setAccessible(true);
+                var selection = index.get(mesh);
+                var list = selection.getClass().getDeclaredField("visible");
+                list.setAccessible(true);
+                int visible = ((java.util.List<?>) list.get(selection)).size();
+                if (visible == 0) throw new AssertionError("No visible sections");
+                System.out.println("GRID visible=" + visible);
+            }
+            System.out.println("GRID sections=" + size + " resolution=" + mc.getWindow().getWidth() + "x" + mc.getWindow().getHeight());
+            phase = 21;
+        } else if (phase == 22 && ++ticks >= 25) {
+            mc.stop();
         } else if (phase == 2 && ++ticks >= 100) {
             var world = SchematicWorldHandler.getSchematicWorld();
             var r = fi.dy.masa.litematica.render.LitematicaRenderer.getInstance().getWorldRenderer();
@@ -103,6 +188,20 @@ abstract class RenderProbe {
             if (Boolean.getBoolean("expect.exit") && frames <= 0) throw new AssertionError("No EXIT composites");
             System.out.println("MESH_PROBE deferred six moves settled, EXIT frames=" + frames);
             TestClient.capture(mc);
+            ticks = 0; phase = 11;
+        } else if (phase == 11 && ++ticks >= 20) {
+            var range = DataManager.getRenderLayerRange();
+            range.setAxis(net.minecraft.core.Direction.Axis.Y);
+            range.setLayerMode(fi.dy.masa.malilib.util.LayerMode.SINGLE_LAYER);
+            range.setLayerSingle(origin.getY() - 2);
+            ticks = 0; phase = 12;
+        } else if (phase == 12 && ++ticks >= 40) {
+            TestClient.capture(mc);
+            DataManager.getRenderLayerRange().setLayerMode(fi.dy.masa.malilib.util.LayerMode.ALL);
+            ticks = 0; phase = 13;
+        } else if (phase == 13 && ++ticks >= 40) {
+            TestClient.capture(mc);
+            System.out.println("LAYER_PROBE single layer and restore captured");
             ticks = 0; phase = 8;
         } else if (phase == 8 && ++ticks >= 40) {
             if (!Arrays.equals(original, Files.readAllBytes(fixture))) throw new AssertionError("fixture changed");
@@ -113,6 +212,17 @@ abstract class RenderProbe {
         } else if (phase == 9 && ++ticks >= 15) {
             var settings = TestClient.screen(mc);
             if (settings == null || settings.children().size() < 8) throw new AssertionError("Missing controls");
+            TestClient.capture(mc);
+            var page = settings.getClass().getDeclaredField("performance");
+            page.setAccessible(true);
+            page.setBoolean(settings, true);
+            var preset = settings.getClass().getDeclaredMethod("applyPreset", int.class);
+            preset.setAccessible(true);
+            for (int i : new int[]{1, 2, 3, 0}) preset.invoke(settings, i);
+            ticks = 0; phase = 14;
+        } else if (phase == 14 && ++ticks >= 15) {
+            var settings = TestClient.screen(mc);
+            if (settings.children().size() != 9) throw new AssertionError("Performance page");
             TestClient.capture(mc);
             var save = settings.getClass().getDeclaredMethod("save");
             save.setAccessible(true);

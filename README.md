@@ -2,21 +2,21 @@
 
 适用于 Minecraft Java 版的 **Litematica 客户端补丁**。移动大型投影时复用已构建的网格，开启 Iris 光影时单独绘制投影，同时修复纯实体投影模型缺失和关闭实体同步后粘贴丢失容器物品的问题。
 
-**0.2.0 · Fabric · Minecraft 26.1.2 / 26.2 / 26.3**
+**0.3.0 · Fabric · Minecraft 26.1.2 / 26.2 / 26.3**
 
-[发布页面](https://github.com/iXce903/Litematica-Fix/releases) · [实测记录](docs/RENDER-020.md) · [反馈问题](https://github.com/iXce903/Litematica-Fix/issues)
+[发布页面](https://github.com/iXce903/Litematica-Fix/releases) · [性能实测](docs/PERF-030.md) · [反馈问题](https://github.com/iXce903/Litematica-Fix/issues)
 
 ## 安装与升级
 
-1. 使用 **Java 25** 和 **Fabric Loader 0.19.5 或更高版本**，安装与游戏版本匹配的 **Fabric API、Litematica 和 MaLiLib**。从 0.1.x 升级时，请确认已安装完整的 Fabric API。
-2. 移除旧版 Litematica Fix 和独立的 Litefastica。保留原版 Litematica。
+1. 使用 **Java 25** 和 **Fabric Loader 0.19.5 或更高版本**，安装与游戏版本匹配的 **Fabric API、Litematica 和 MaLiLib**。从旧版升级时先移除旧 JAR。从 0.1.x 升级时，请确认已安装完整的 Fabric API。
+2. 移除独立的 Litefastica。保留原版 Litematica。
 3. 将下表中对应的一个 JAR 放入客户端的 `mods` 目录，启动游戏。进入世界后按 **T + F** 打开设置，也可以从 Mod Menu 进入。
 
 | Minecraft | 客户端文件 | 实测 Litematica | 实测 MaLiLib |
 | --- | --- | --- | --- |
-| 26.1.2 | `litematica-fix-0.2.0+mc26.1.2.jar` | 0.27.15 | 0.28.13 |
-| 26.2 | `litematica-fix-0.2.0+mc26.2.jar` | 0.28.9 | 0.29.7 |
-| 26.3 | `litematica-fix-0.2.0+mc26.3.jar` | 0.29.2 | 0.30.3 |
+| 26.1.2 | `litematica-fix-0.3.0+mc26.1.2.jar` | 0.27.15 | 0.28.13 |
+| 26.2 | `litematica-fix-0.3.0+mc26.2.jar` | 0.28.9 | 0.29.7 |
+| 26.3 | `litematica-fix-0.3.0+mc26.3.jar` | 0.29.2 | 0.30.3 |
 
 <details>
 <summary>查看模组声明的前置版本范围</summary>
@@ -27,11 +27,26 @@
 | 26.2 | `>=0.28.5 <0.29.0-` | `>=0.29.4 <0.30.0-` |
 | 26.3 | `>=0.29.0 <0.30.0-` | `>=0.30.1 <0.31.0-` |
 
-Litematica 和 MaLiLib 还需满足彼此的版本要求。0.2.0 的游戏测试覆盖上方安装表中的组合。
+Litematica 和 MaLiLib 还需满足彼此的版本要求。0.3.0 的游戏测试覆盖上方安装表中的组合。
 
 </details>
 
 ## 功能与设置
+
+### 大型投影渲染
+
+打开 **T + F → 渲染性能**，点击预设切换模式，点「完成」保存。默认保留原始画质。大型投影掉帧时建议先试高性能，远处细节不足时再调大相应距离。各项距离按水平方向计算，单位为区块。
+
+| 预设 | 投影视距 | 轮廓线 | 覆盖面 | 实体 | 方块实体 | 半透明排序 |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| 原始画质 | 跟随 | 跟随 | 跟随 | 跟随 | 跟随 | 原始预算 |
+| 均衡 | 12 | 6 | 8 | 6 | 4 | 自适应 |
+| 高性能 | 8 | 4 | 6 | 4 | 3 | 降频 |
+| 极限 | 6 | 关闭 | 4 | 2 | 2 | 最低频率 |
+
+- 可单独调整各项。跟随表示不额外限制距离。方块网格仍受游戏有效视距加两区块的限制，轮廓线和覆盖面只绘制在可见网格内。
+- 空间索引、可见性缓存、变换数据复用以及半透明排序优化用于快速移动接管的投影。关闭快速移动后，实体和方块实体距离仍会生效。
+- 缩短视距可能让远处投影暂时不可见。降频可能让玻璃等半透明表面在移动时短暂出现排序偏差。切换回原始画质即可恢复原有距离和排序预算。
 
 ### 快速移动
 
@@ -62,11 +77,13 @@ Litematica 的「通用」设置页末尾还可以调整延迟提交的体积阈
 
 ## 测试与已知情况
 
-三个游戏版本均已在无光影、**Complementary Reimagined r5.10.1** 和 **MakeUp Ultra Fast 9.6b** 下实测。测试检查了连续移动、半透明玻璃和五个盔甲架的显示。专用服测试还验证了移动后立即粘贴时的落点和嵌套容器物品数量。
+0.3.0 在 Intel Iris Xe、854 × 480、无光影的固定视角下，用 256 × 96 × 256 的金块和玻璃投影实测。三个版本原始画质从约 36～37 FPS 提升到 57～59 FPS。高性能预设缩短了绘制距离，达到 217～227 FPS。实际收益取决于模型、视距和硬件，详见[测试方法与分版本结果](docs/PERF-030.md)。
+
+0.2.0 的三个游戏版本均已在无光影、**Complementary Reimagined r5.10.1** 和 **MakeUp Ultra Fast 9.6b** 下实测。测试检查了连续移动、半透明玻璃和五个盔甲架的显示。专用服测试还验证了移动后立即粘贴时的落点和嵌套容器物品数量。
 
 部分版本仍会显示 Litematica 自带的光影提示，Iris 日志也可能出现 `Missing program minecraft:pipeline/debug_points`。实测中上述投影正常显示。其他光影包、显卡和独立 LitematicaPass 的组合尚未验证。
 
-[完整测试环境与结果](docs/RENDER-020.md) · [测试日志和 JAR 校验值](tests/evidence/RENDER-020.log) · [复测步骤](tests/README.md)
+[0.3.0 性能与回归结果](docs/PERF-030.md) · [0.2.0 测试环境与结果](docs/RENDER-020.md) · [测试日志和 JAR 校验值](tests/evidence/RENDER-020.log) · [复测步骤](tests/README.md)
 
 ## 从源码构建
 

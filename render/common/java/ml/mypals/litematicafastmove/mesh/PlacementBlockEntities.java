@@ -5,6 +5,7 @@ import fi.dy.masa.litematica.render.LitematicaRenderer;
 import fi.dy.masa.litematica.schematic.placement.SchematicPlacement;
 import ml.mypals.litematicafastmove.sync.PendingMoveTracker;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.ChunkPos;
 
 import java.util.Arrays;
@@ -23,14 +24,30 @@ public class PlacementBlockEntities {
             if (buildOrigin == null || mesh.blockEntities.isEmpty() || !placement.isRenderingEnabled()) continue;
 
             BlockPos offset = origin(placement).subtract(buildOrigin);
-            for (long[] positions : mesh.blockEntities.values()) {
-                for (long packed : positions) {
-                    int x = BlockPos.getX(packed) + offset.getX();
-                    int z = BlockPos.getZ(packed) + offset.getZ();
-                    if ((x >> 4) == chunkX && (z >> 4) == chunkZ) {
-                        consumer.accept(BlockPos.asLong(x, BlockPos.getY(packed) + offset.getY(), z));
-                    }
-                }
+            // Unaligned moves overlap up to four source columns.
+            var accessor = mesh.targetAccessor;
+            int lo = accessor == null ? 0 : accessor.minPos.getY() >> 4;
+            int hi = accessor == null ? 0 : accessor.maxPos.getY() >> 4;
+            if (accessor != null && buildOrigin.equals(mesh.targetBuildOrigin) && (hi - lo + 1) * 4 < mesh.blockEntities.size()) {
+                int x = (chunkX << 4) - offset.getX(), z = (chunkZ << 4) - offset.getZ();
+                for (int sx = x >> 4; sx <= (x + 15) >> 4; sx++)
+                    for (int sz = z >> 4; sz <= (z + 15) >> 4; sz++)
+                        for (int sy = lo; sy <= hi; sy++) {
+                            long[] positions = mesh.blockEntities.get(SectionPos.asLong(sx, sy, sz));
+                            if (positions != null) emit(positions, offset, chunkX, chunkZ, consumer);
+                        }
+            } else {
+                for (long[] positions : mesh.blockEntities.values()) emit(positions, offset, chunkX, chunkZ, consumer);
+            }
+        }
+    }
+
+    private static void emit(long[] positions, BlockPos offset, int chunkX, int chunkZ, LongConsumer consumer) {
+        for (long packed : positions) {
+            int x = BlockPos.getX(packed) + offset.getX();
+            int z = BlockPos.getZ(packed) + offset.getZ();
+            if ((x >> 4) == chunkX && (z >> 4) == chunkZ) {
+                consumer.accept(BlockPos.asLong(x, BlockPos.getY(packed) + offset.getY(), z));
             }
         }
     }

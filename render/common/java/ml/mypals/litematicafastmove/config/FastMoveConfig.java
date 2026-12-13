@@ -52,7 +52,20 @@ public class FastMoveConfig {
     public static final ConfigBoolean DEBUG_GIZMOS = new ConfigBoolean("fastMoveDebugGizmos", false, "").apply(KEY);
     public static final ConfigInteger DEBUG_GIZMO_MILLIS = new ConfigInteger("fastMoveDebugGizmoDuration", 800, 50, 10_000, "").apply(KEY);
 
+    // 0 inherits upstream distance, -1 hides an optional layer.
+    public static final ConfigInteger BLOCKS = new ConfigInteger("placementDistance", 0, 0, 64, "").apply(KEY);
+    public static final ConfigInteger LINES = new ConfigInteger("outlineDistance", 0, -1, 64, "").apply(KEY);
+    public static final ConfigInteger FACES = new ConfigInteger("faceDistance", 0, -1, 64, "").apply(KEY);
+    public static final ConfigInteger ENTITIES = new ConfigInteger("entityDistance", 0, -1, 64, "").apply(KEY);
+    public static final ConfigInteger TILES = new ConfigInteger("blockEntityDistance", 0, -1, 64, "").apply(KEY);
+    public static final ConfigInteger SORT_MODE = new ConfigInteger("sortMode", 0, 0, 3, "").apply(KEY);
+
+    public static boolean within(int chunks, double x, double z) {
+        return chunks == 0 || (chunks > 0 && x * x + z * z <= 256.0 * chunks * chunks);
+    }
+
     public static final ImmutableList<IConfigBase> OPTIONS = ImmutableList.of(
+            BLOCKS, LINES, FACES, ENTITIES, TILES, SORT_MODE,
             ENABLE_FAST_MOVE,
             TAKEOVER_ALL_PLACEMENTS,
             DETACHED_VOLUME_THRESHOLD,

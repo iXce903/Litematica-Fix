@@ -4,7 +4,7 @@ def target = new Properties()
 file("../../versions/${game}/gradle.properties").withInputStream { target.load(it) }
 def deps = file(providers.gradleProperty('upstreamJars').get())
 def instance = file(providers.gradleProperty('testInstance').get())
-def armor = file(providers.gradleProperty('armorFixture').get())
+def armor = file(providers.gradleProperty('armorFixture').getOrElse('../fixtures/grid-256.litematic'))
 def shaders = providers.gradleProperty('shaderMods')
 sourceSets.main.java.srcDir(game == '26.1.2' ? 'legacy' : 'modern')
 dependencies {
@@ -13,20 +13,25 @@ dependencies {
     implementation files(new File(deps, "litematica-fabric-${game}-${target.litematica}.jar"),
             new File(deps, "malilib-fabric-${game}-${target.malilib}.jar"))
     runtimeOnly "net.fabricmc.fabric-api:fabric-api:${target.fabricApi}"
-    runtimeOnly files("../../dist/litematica-fix-0.2.0+mc${game}.jar")
+    runtimeOnly files(providers.gradleProperty('probeJar').getOrElse("../../dist/litematica-fix-0.3.0+mc${game}.jar"))
     if (shaders.isPresent()) runtimeOnly fileTree(shaders.get()) { include '*.jar' }
 }
 loom.runs.client {
     runDir instance.absolutePath
+    if (project.hasProperty('bench')) {
+        vmArg "-Dgrid=" + file('../fixtures/grid-256.litematic').absolutePath
+        vmArg "-Xmx4G"
+        vmArg "-Dprofiles=" + !project.hasProperty("probeJar")
+    }
     vmArg "-Darmor.fixture=${armor.absolutePath}"
     vmArg "-Dmove.fixture=" + file('../fixtures/move-32.litematic').absolutePath
     vmArg "-Dexpect.exit=${shaders.isPresent()}"
 }
 tasks.named('runClient', JavaExec) {
     doFirst {
-        if (!armor.isFile()) throw new GradleException("Missing armor fixture: $armor")
+        if (!project.hasProperty("bench") && (!project.hasProperty("armorFixture") || !armor.isFile())) throw new GradleException("Missing armor fixture: $armor")
         instance.mkdirs()
         def options = new File(instance, 'options.txt')
-        if (!options.exists()) options.text = 'onboardAccessibility:false\npauseOnLostFocus:false\nrenderDistance:4\nsimulationDistance:5\nmaxFps:45\n'
+        if (!options.exists()) options.text = 'onboardAccessibility:false\npauseOnLostFocus:false\nrenderDistance:10\nsimulationDistance:5\ninactivityFpsLimit:"minimized"\nenableVsync:false\nmaxFps:260\n'
     }
 }

@@ -105,10 +105,12 @@ final class MeshUploader {
                 full.uploaded.size(), full.generation);
         mesh.active.values().forEach(section -> section.closeExcept(full.borrowed));
         mesh.active.clear();
+        mesh.visibility.clear();
         full.borrowed.clear();
         mesh.clipRebuildPending.clear();
         for (PlacementMesh.GpuSection section : full.uploaded) {
             mesh.active.put(section.key(), section);
+            mesh.visibility.add(section);
         }
         mesh.activeGeneration = full.generation;
         mesh.activeBuildOrigin = full.buildOrigin;
@@ -130,12 +132,16 @@ final class MeshUploader {
     private static void applyPartial(PlacementMesh mesh, PlacementMesh.BuiltPlacementBuffer partial) {
         for (long key : partial.keys) {
             PlacementMesh.GpuSection old = mesh.active.remove(key);
-            if (old != null) old.closeExcept(partial.borrowed);
+            if (old != null) {
+                mesh.visibility.remove(old);
+                old.closeExcept(partial.borrowed);
+            }
             mesh.clipRebuildPending.remove(key);
         }
         for (PlacementMesh.GpuSection section : partial.uploaded) {
             if (section.hasBlocks() || !section.layers().isEmpty()) {
                 mesh.active.put(section.key(), section);
+                mesh.visibility.add(section);
             } else {
                 section.close();
             }

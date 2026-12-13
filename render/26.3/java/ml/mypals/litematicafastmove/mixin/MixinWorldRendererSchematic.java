@@ -12,6 +12,7 @@ import fi.dy.masa.litematica.render.schematic.WorldRendererSchematic;
 import ml.mypals.litematicafastmove.mesh.PlacementMeshManager;
 import ml.mypals.litematicafastmove.mesh.PlacementMeshRenderer;
 import ml.mypals.litematicafastmove.sync.PendingMoveTracker;
+import ml.mypals.litematicafastmove.config.FastMoveConfig;
 import net.minecraft.client.Camera;
 import net.minecraft.client.renderer.DynamicGpuData;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -74,7 +75,8 @@ public class MixinWorldRendererSchematic {
                 z += shift.z;
             }
         }
-        original.call(dispatcher, state, cameraState, x, y, z, matrices, queue);
+        if (FastMoveConfig.within(FastMoveConfig.ENTITIES.getIntegerValue(), x, z))
+            original.call(dispatcher, state, cameraState, x, y, z, matrices, queue);
     }
 
     @Inject(method = "renderBlockEntities", at = @At(value = "INVOKE",
@@ -89,6 +91,20 @@ public class MixinWorldRendererSchematic {
         if (shift != null) {
             matrices.translate(shift.x, shift.y, shift.z);
         }
+    }
+
+    @com.llamalad7.mixinextras.injector.v2.WrapWithCondition(method = "renderBlockEntities", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/renderer/blockentity/BlockEntityRenderDispatcher;submit(Lnet/minecraft/client/renderer/blockentity/state/BlockEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V"))
+    private boolean withinTileRange(net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher dispatcher,
+                                    BlockEntityRenderState state, PoseStack pose, SubmitNodeCollector queue,
+                                    CameraRenderState view, @Local(argsOnly = true) Camera camera) {
+        int range = FastMoveConfig.TILES.getIntegerValue();
+        if (range == 0) return true;
+        BlockPos pos = state.blockPos;
+        Vec3 shift = PendingMoveTracker.hasAnyObjectShift()
+                ? PendingMoveTracker.getObjectShift(pos.getX(), pos.getY(), pos.getZ()) : null;
+        return FastMoveConfig.within(range, pos.getX() + 0.5 + (shift == null ? 0 : shift.x) - camera.position().x,
+                pos.getZ() + 0.5 + (shift == null ? 0 : shift.z) - camera.position().z);
     }
 
     @Inject(method = "setupTerrain", at = @At("HEAD"))
