@@ -18,7 +18,13 @@ public final class LitematicaFix implements ClientModInitializer {
     private static final Logger LOGGER = LoggerFactory.getLogger("Litematica Fix");
     private static final String SETTING = "fixServuxPasteRouting";
     private static final Path CONFIG = FabricLoader.getInstance().getConfigDir().resolve("litematica_fix.properties");
-    private static volatile boolean enabled = loadSetting();
+    private static volatile boolean enabled = loadSetting(SETTING);
+    private static volatile boolean preview = loadSetting("entityPreview");
+    private static volatile boolean shaders = loadSetting("shaderCompatibility");
+    public static final boolean SHADERS_AT_STARTUP = shaders;
+
+    public static boolean entityPreview() { return preview; }
+    static boolean shaderSetting() { return shaders; }
 
     @Override
     public void onInitializeClient() {
@@ -37,9 +43,11 @@ public final class LitematicaFix implements ClientModInitializer {
         return enabled;
     }
 
-    static void saveSetting(boolean value) throws IOException {
+    static void saveSetting(boolean value, boolean entities, boolean iris) throws IOException {
         var properties = readProperties();
         properties.setProperty(SETTING, Boolean.toString(value));
+        properties.setProperty("entityPreview", Boolean.toString(entities));
+        properties.setProperty("shaderCompatibility", Boolean.toString(iris));
         Files.createDirectories(CONFIG.getParent());
         var temporary = Files.createTempFile(CONFIG.getParent(), "litematica_fix", ".tmp");
         try {
@@ -51,6 +59,8 @@ public final class LitematicaFix implements ClientModInitializer {
             Files.deleteIfExists(temporary);
         }
         enabled = value;
+        preview = entities;
+        shaders = iris;
     }
 
     private static Properties readProperties() throws IOException {
@@ -63,9 +73,9 @@ public final class LitematicaFix implements ClientModInitializer {
         return properties;
     }
 
-    private static boolean loadSetting() {
+    private static boolean loadSetting(String key) {
         try {
-            return !"false".equalsIgnoreCase(readProperties().getProperty(SETTING, "true").trim());
+            return !"false".equalsIgnoreCase(readProperties().getProperty(key, "true").trim());
         } catch (IOException | IllegalArgumentException error) {
             LOGGER.warn("Cannot read {}, using default", CONFIG, error);
             return true;

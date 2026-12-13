@@ -1,7 +1,8 @@
+import java.security.MessageDigest
 plugins { id 'net.fabricmc.fabric-loom' }
 
 def game = project.name
-version = "0.1.2+mc${game}"
+version = "0.2.0+mc${game}"
 group = 'litematica.fix'
 base.archivesName = 'litematica-fix'
 sourceSets.main {
@@ -9,9 +10,33 @@ sourceSets.main {
     resources.setSrcDirs([rootProject.file('src/main/resources')])
 }
 
+rootProject.file('render').eachDir { folder ->
+    if (folder.name == 'common' || game in folder.name.split('_')) {
+        sourceSets.main.java.srcDir(new File(folder, 'java'))
+        sourceSets.main.resources.srcDir(new File(folder, 'resources'))
+    }
+}
+def exitJar = rootProject.file(".local/exit-${game}.jar")
+def prepareExit = tasks.register('prepareExit') {
+    outputs.file(exitJar)
+    outputs.upToDateWhen { false }
+    doLast {
+        def v = "0.1.5-${game}"
+        if (!exitJar.exists()) {
+            exitJar.parentFile.mkdirs()
+            def url = "https://jitpack.io/com/github/Shader-Escape/emergency-exit/emergency_exit-fabric/${v}/emergency_exit-fabric-${v}.jar"
+            new URI(url).toURL().withInputStream { input -> exitJar.bytes = input.bytes }
+        }
+        if (MessageDigest.getInstance('SHA-256').digest(exitJar.bytes).encodeHex().toString() != project.exitSha)
+            throw new GradleException("Invalid EXIT JAR: $exitJar")
+    }
+}
 repositories { maven { url = 'https://api.modrinth.com/maven' } }
 def localJars = providers.gradleProperty('upstreamJars').map { file(it) }
 dependencies {
+    compileOnly files(exitJar).builtBy(prepareExit)
+
+    compileOnly "net.fabricmc.fabric-api:fabric-api:${fabricApi}"
     minecraft "com.mojang:minecraft:${game}"
     implementation 'net.fabricmc:fabric-loader:0.20.1'
     if (localJars.isPresent()) {
@@ -41,3 +66,8 @@ tasks.withType(AbstractArchiveTask).configureEach {
     reproducibleFileOrder = true
 }
 
+
+tasks.named('jar') {
+    dependsOn prepareExit
+    from(exitJar) { into 'META-INF/jars' }
+}

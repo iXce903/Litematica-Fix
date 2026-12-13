@@ -3,17 +3,33 @@
   "id": "litematica_fix",
   "version": "${version}",
   "name": "Litematica Fix",
-  "description": "Keeps Servux paste available with entity sync off and restores entity previews in schematics with no blocks.",
+  "description": "Servux paste and entity preview fixes, fast schematic movement and Iris shader compatibility.",
   "environment": "client",
-  "entrypoints": { "client": ["litematica.fix.LitematicaFix"], "modmenu": ["litematica.fix.LitematicaFixModMenu"] },
-  "mixins": ["litematica_fix.mixins.json"],
+  "entrypoints": {
+    "client": [
+      "litematica.fix.LitematicaFix",
+      "ml.mypals.litematicafastmove.LitematicaFastMoveClient"
+    ],
+    "modmenu": [
+      "litematica.fix.LitematicaFixModMenu"
+    ]
+  },
+  "mixins": [
+    "litematica_fix.mixins.json",
+    "litematicafastmove.mixins.json"
+  ],
+  "jars": [{"file": "META-INF/jars/exit-${minecraft}.jar"}],
   "depends": {
     "fabricloader": ">=0.19.5",
     "minecraft": "${minecraft}",
     "java": ">=25",
     "litematica": "${litematicaRange}",
     "malilib": "${malilibRange}",
-    "fabric-networking-api-v1": "*"
+    "fabric-networking-api-v1": "*",
+    "fabric-api": "*",
+    "emergency_exit": ">=0.1.5"
+  },
+  "breaks": {
+    "litematicafastmove": "*"
   }
 }
-

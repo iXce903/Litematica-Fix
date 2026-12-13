@@ -5,7 +5,7 @@ tasks.register('buildAndCollect', Copy) {
     description = 'Builds each Minecraft target and collects the three client JARs.'
     dependsOn subprojects.collect { "${it.path}:build" }
     subprojects.each { target ->
-        from(target.layout.buildDirectory.dir('libs')) { include 'litematica-fix-*.jar' }
+        from(provider { target.tasks.named('jar').get().archiveFile.get().asFile })
     }
     into layout.projectDirectory.dir('dist')
 }

@@ -1,0 +1,76 @@
+
+litematica-fix-0.2.0+mc26.3.jar SHA256 e9c0b52f53a5945afdeb74f4a9a8b09746fdf37fd54d890c3bf7c21398590a40
+26.3-fast03-patched-client.log
+[20:23:38] [Render thread/INFO] (Minecraft) [STDOUT]: FIX002_PROBE fixture unchanged and dedicated server assertions passed
+[20:23:32] [Render thread/INFO] (Minecraft) [STDOUT]: FIX002_PROBE deferred move committed on same-tick paste
+26.3-fast03-patched-server.log
+FIX002_PROBE server sync=on nested=2 expected=2
+FIX002_PROBE server sync=off nested=2 expected=2
+26.3-fast03-disabled-client.log
+[20:27:31] [Render thread/INFO] (Minecraft) [STDOUT]: FIX002_PROBE fixture unchanged and dedicated server assertions passed
+26.3-fast03-disabled-server.log
+FIX002_PROBE server sync=on nested=2 expected=2
+FIX002_PROBE server sync=off nested=0 expected=0
+26.3-fast03-cold-client.log
+[20:28:52] [Render thread/INFO] (Minecraft) [STDOUT]: FIX002_PROBE fixture unchanged and dedicated server assertions passed
+[20:28:47] [Render thread/INFO] (Minecraft) [STDOUT]: FIX002_PROBE deferred move committed on same-tick paste
+26.3-fast03-cold-server.log
+FIX002_PROBE server sync=off nested=2 expected=2
+armor-26.3-iris3.log
+ARMOR_PROBE bypass=false pos=(170.5, 250.0, 170.5) invisible=false arms=true leg=Rotations[x=-62.0, y=-15.5, z=0.0] empty=true E: 10/10, B: 00
+[20:23:45] [Render thread/INFO] (Minecraft) [STDOUT]: MESH_PROBE deferred six moves settled, EXIT=false
+[20:22:25] [Render thread/INFO] (Iris) Using shaderpack: ComplementaryReimagined_r5.10.1.zip
+[20:23:26] [Render thread/INFO] (emergency_exit) EXIT: shader pack render transform x 0.9992194 * px + 0.33332062, y 1.0 * px + -5.722046E-6 (full resolution)
+render-26.3-frames2.log
+ARMOR_PROBE pos=(169.5, 250.0, 170.5) invisible=false arms=true leg=Rotations[x=-91.0, y=-15.0, z=-1.0] empty=true E: 07/10, B: 00
+[20:30:05] [Render thread/INFO] (Minecraft) [STDOUT]: MESH_PROBE deferred six moves settled, EXIT frames=141
+[20:29:12] [Render thread/INFO] (Iris) Using shaderpack: MakeUp-UltraFast-9.6b.zip
+[20:29:46] [Render thread/INFO] (emergency_exit) EXIT: shader pack render transform x 1.0005205 * px + 0.27776718, y 1.0 * px + -5.722046E-6 (full resolution)
+[20:30:07] [Render thread/INFO] (Minecraft) [STDOUT]: SETTINGS_PROBE opened and saved
+armor-26.3-plainfinal.log
+ARMOR_PROBE bypass=false pos=(168.5, 250.0, 154.5) invisible=false arms=true leg=Rotations[x=-1.0, y=0.0, z=-1.0] empty=true E: 07/10, B: 00
+[20:31:54] [Render thread/INFO] (Minecraft) [STDOUT]: MESH_PROBE deferred six moves settled, EXIT=false
+
+litematica-fix-0.2.0+mc26.2.jar SHA256 9957cd4b2fe33087e69306db94e7454f9ea8fd91392583c7258f53ca8ea357c5
+26.2-fast03-patched-client.log
+[20:24:53] [Render thread/INFO] (Minecraft) [STDOUT]: FIX002_PROBE fixture unchanged and dedicated server assertions passed
+[20:24:48] [Render thread/INFO] (Minecraft) [STDOUT]: FIX002_PROBE deferred move committed on same-tick paste
+26.2-fast03-patched-server.log
+FIX002_PROBE server sync=on nested=2 expected=2
+FIX002_PROBE server sync=off nested=2 expected=2
+armor-26.2-iris3.log
+ARMOR_PROBE bypass=false pos=(167.5, 250.0, 154.5) invisible=false arms=true leg=Rotations[x=-91.0, y=-15.0, z=-1.0] empty=true E: 09/10, B: 00
+[20:25:48] [Render thread/INFO] (Minecraft) [STDOUT]: MESH_PROBE deferred six moves settled, EXIT=false
+[20:24:16] [Render thread/INFO] (Iris) Using shaderpack: ComplementaryReimagined_r5.10.1.zip
+[20:25:25] [Render thread/INFO] (emergency_exit) EXIT: shader pack render transform x 0.9992194 * px + 0.33332062, y 1.0 * px + -5.722046E-6 (full resolution)
+render-26.2-frames2.log
+ARMOR_PROBE pos=(153.5, 250.0, 170.5) invisible=false arms=true leg=Rotations[x=-91.0, y=-15.0, z=-1.0] empty=true E: 05/10, B: 00
+[20:31:15] [Render thread/INFO] (Minecraft) [STDOUT]: MESH_PROBE deferred six moves settled, EXIT frames=141
+[20:30:26] [Render thread/INFO] (Iris) Using shaderpack: MakeUp-UltraFast-9.6b.zip
+[20:30:56] [Render thread/INFO] (emergency_exit) EXIT: shader pack render transform x 1.0005205 * px + 0.27776718, y 1.0 * px + -5.722046E-6 (full resolution)
+[20:31:17] [Render thread/INFO] (Minecraft) [STDOUT]: SETTINGS_PROBE opened and saved
+armor-26.2-plainfinal.log
+ARMOR_PROBE bypass=false pos=(150.5, 250.0, 154.5) invisible=false arms=true leg=Rotations[x=-91.0, y=-30.0, z=-1.0] empty=true E: 09/10, B: 00
+[20:33:02] [Render thread/INFO] (Minecraft) [STDOUT]: MESH_PROBE deferred six moves settled, EXIT=false
+
+litematica-fix-0.2.0+mc26.1.2.jar SHA256 9e4eadf7e78806b2ffd91759bafdaf9877e2ed2312c742dc56b0a8dd4e15fe77
+26.1.2-fast03-patched-client.log
+[20:26:14] [Render thread/INFO] (Minecraft) [STDOUT]: FIX002_PROBE fixture unchanged and dedicated server assertions passed
+[20:26:09] [Render thread/INFO] (Minecraft) [STDOUT]: FIX002_PROBE deferred move committed on same-tick paste
+26.1.2-fast03-patched-server.log
+FIX002_PROBE server sync=on nested=2 expected=2
+FIX002_PROBE server sync=off nested=2 expected=2
+armor-26.1.2-iris3.log
+ARMOR_PROBE bypass=false pos=(154.5, 250.0, 170.5) invisible=false arms=true leg=Rotations[x=-62.0, y=-15.5, z=0.0] empty=true E: 09/10, B: 00
+[20:27:52] [Render thread/INFO] (Minecraft) [STDOUT]: MESH_PROBE deferred six moves settled, EXIT=false
+[20:26:14] [Render thread/INFO] (Iris) Using shaderpack: ComplementaryReimagined_r5.10.1.zip
+[20:27:30] [Render thread/INFO] (emergency_exit) EXIT: shader pack render transform x 0.9992194 * px + 0.33332062, y 1.0 * px + -5.722046E-6 (full resolution)
+render-26.1.2-frames2.log
+ARMOR_PROBE pos=(170.5, 250.0, 170.5) invisible=false arms=true leg=Rotations[x=-62.0, y=-15.5, z=0.0] empty=true E: 09/10, B: 00
+[20:32:40] [Render thread/INFO] (Minecraft) [STDOUT]: MESH_PROBE deferred six moves settled, EXIT frames=141
+[20:31:46] [Render thread/INFO] (Iris) Using shaderpack: MakeUp-UltraFast-9.6b.zip
+[20:32:22] [Render thread/INFO] (emergency_exit) EXIT: shader pack render transform x 1.0005205 * px + 0.27776718, y 1.0 * px + -5.722046E-6 (full resolution)
+[20:32:43] [Render thread/INFO] (Minecraft) [STDOUT]: SETTINGS_PROBE opened and saved
+armor-26.1.2-plainfinal.log
+ARMOR_PROBE bypass=false pos=(154.5, 250.0, 170.5) invisible=false arms=true leg=Rotations[x=-62.0, y=-15.5, z=0.0] empty=true E: 09/10, B: 00
+[20:33:55] [Render thread/INFO] (Minecraft) [STDOUT]: MESH_PROBE deferred six moves settled, EXIT=false

@@ -1,4 +1,10 @@
 {
   "litematica_fix.config.fixServuxPasteRouting": "Keep Servux paste available without entity sync",
-  "litematica_fix.config.save_error": "Could not save the configuration."
+  "litematica_fix.config.save_error": "Could not save the configuration.",
+  "litematica_fix.config.entityPreview": "Entity preview fix",
+  "litematica_fix.config.fast": "Fast schematic movement",
+  "litematica_fix.config.smooth": "Smooth movement",
+  "litematica_fix.config.parallel": "Parallel mesh building",
+  "litematica_fix.config.delay": "Commit delay",
+  "litematica_fix.config.iris": "Shader compatibility (restart)"
 }

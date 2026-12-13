@@ -28,7 +28,8 @@ dependencies {
         runtimeOnly files(new File(deps, "servux-fabric-${game}-${target.servux}.jar"))
         if (game == '26.3') runtimeOnly files(new File(deps, 'fabric-api-0.168.0+26.3.jar'))
     } else if (patched) {
-        runtimeOnly files("../dist/litematica-fix-0.1.2+mc${game}.jar")
+        runtimeOnly "net.fabricmc.fabric-api:fabric-api:${target.fabricApi}"
+        runtimeOnly files("../dist/litematica-fix-0.2.0+mc${game}.jar")
     }
 }
 java { sourceCompatibility = targetCompatibility = JavaVersion.VERSION_25 }

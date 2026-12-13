@@ -1,0 +1,33 @@
+{
+  "required": true,
+  "package": "ml.mypals.litematicafastmove.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "BlockModelCacheSchematicAccessor",
+    "MixinBlockModelRendererSchematic",
+    "MixinChunkRenderBatchDraw",
+    "MixinChunkRendererSchematicVbo",
+    "MixinClientLevel",
+    "MixinClientPacketListener",
+    "MixinConfigs",
+    "MixinFluidModelRendererSchematic",
+    "MixinGuiConfigs",
+    "MixinChunkFixUniform",
+    "MixinLitematicaRenderer",
+    "MixinPlacementManagerTaskRebuild",
+    "MixinRenderHandler",
+    "MixinRenderUtils",
+    "MixinSchematicPlacementManagerI",
+    "MixinSchematicUtils",
+    "MixinSchematicVerifier",
+    "MixinSchematicWorldRefresher",
+    "MixinWorldRendererSchematic",
+    "PlacementManagerTaskAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "mixins": [
+    "MixinIRISCompat"
+  ]
+}

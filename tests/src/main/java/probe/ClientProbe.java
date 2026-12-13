@@ -78,13 +78,33 @@ abstract class ClientProbe {
         }
     }
 
-    @Unique private void paste(Minecraft client, BlockPos position) {
+    @Unique private void paste(Minecraft client, BlockPos position) throws Exception {
+        // Exercise the large-placement path with the same small, byte-checked fixture.
+        boolean move = EXPECT_FIX && !Configs.Generic.ENTITY_DATA_SYNC.getBooleanValue();
+        if (move) {
+            var config = Class.forName("ml.mypals.litematicafastmove.config.FastMoveConfig");
+            ((fi.dy.masa.malilib.config.options.ConfigInteger) config.getField("DETACHED_VOLUME_THRESHOLD").get(null)).setIntegerValue(1);
+        }
         var schematic = LitematicaSchematic.createFromFile(fixture.getParent(), fixture.getFileName().toString());
         if (schematic == null) throw new AssertionError("Could not load fixture");
-        var placement = SchematicPlacement.createFor(schematic, position, "FIX-002 probe", true, true);
+        var placement = SchematicPlacement.createFor(schematic, move ? position.east(18) : position, "FIX-002 probe", true, true);
         var manager = DataManager.getSchematicPlacementManager();
         manager.addSchematicPlacement(placement, false);
+        if (move) {
+            placement.setOrigin(position.east(9), System.out::println);
+            placement.setOrigin(position, System.out::println);
+            if (!pendingMove(placement)) throw new AssertionError("Move was not deferred");
+        }
         System.out.println("FIX002_PROBE paste sync=" + Configs.Generic.ENTITY_DATA_SYNC.getBooleanValue());
         manager.pastePlacementToWorld(placement, false, false, client);
+        if (move) {
+            if (pendingMove(placement)) throw new AssertionError("Move still pending after paste");
+            System.out.println("FIX002_PROBE deferred move committed on same-tick paste");
+        }
+    }
+
+    @Unique private static boolean pendingMove(SchematicPlacement placement) throws Exception {
+        return Class.forName("ml.mypals.litematicafastmove.sync.PendingMoveTracker")
+                .getMethod("get", SchematicPlacement.class).invoke(null, placement) != null;
     }
 }

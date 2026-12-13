@@ -11,6 +11,6 @@ abstract class SchematicEntityPreviewMixin {
             target = "Lfi/dy/masa/litematica/world/ChunkSchematic;isEmpty()Z"))
     private boolean litematicaFix$includeChunksWithoutBlocks(boolean empty) {
         // The chunk's flag only describes blocks. The existing entity query handles empty results.
-        return false;
+        return empty && !litematica.fix.LitematicaFix.entityPreview();
     }
 }
