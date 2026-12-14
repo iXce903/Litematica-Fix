@@ -1,5 +1,46 @@
 # Litematica Fix 复测方法
 
+## 统一入口
+
+从仓库根目录运行。需要 JDK 25、Python 3.12 或以上及 `psutil`。首次配置时将 [lab.example.json](lab.example.json) 复制为 `.local/lab.json` 并改用本机的绝对路径。已配置的机器保留原文件。可用 `--config` 选择另一份配置。
+
+| 配置项 | 用途 |
+| --- | --- |
+| `root` | 由框架创建的专用目录。请选择尚不存在的路径。请勿放入个人游戏文件。 |
+| `dependencies` | 三版共用的前置 JAR 目录，见仓库首页的准备命令。专用服还需要对应的 Servux。 |
+| `mirror` | 可选的 Mojang Maven 镜像，留空使用默认源。 |
+| `armor` / `storage` | 分别供光影与加载测试使用的投影副本。样本要求见下文。 |
+| `shaderMods` / `shaderpack` | 前者按游戏版本分子目录，分别放 Iris 和 Sodium。后者为光影包 ZIP 路径。 |
+| `serverTemplate` | 已接受 EULA 的隔离专用服目录，复制其中的 `eula.txt` 和 `server.properties`。仅使用下文规定的本机回环地址与端口。可提供 `world-template/<游戏版本>/level.dat` 所在的完整干净存档。 |
+
+```powershell
+python -m pip install psutil
+python -B tests/test_lab.py
+python -B tests/lab.py auto --plan
+python -B tests/lab.py ui
+python -B tests/lab.py full
+python -B tests/lab.py bench --game 26.3 --offline
+```
+
+默认依次运行 26.1.2、26.2 和 26.3。可重复传入 `--game` 指定子集。默认调用所选版本的 `collectProbeJar` 增量构建任务，版本号由根目录的 `mod.version` 提供。`--skip-build` 仅适用于已经构建且确认与当前源码一致的 JAR。`--offline` 要求本地已有 Gradle 依赖。每个场景限时 600 秒，可用 `--timeout 秒数` 调整。失败后停止，检查原因后重跑。
+
+| 场景 | 覆盖范围 |
+| --- | --- |
+| `static` | 检查资源 JSON 和 Markdown 本地链接，不启动游戏 |
+| `auto` | 按 Git 工作区相对 HEAD 的变化和未跟踪文件分配场景。可用 `--base HEAD~1` 纳入最近一次提交。未知代码变化运行完整测试。 |
+| `ui` | TF、改键、设置与模组切换。首次成功退出后保存该版本的基准世界。 |
+| `render` | 开启光影，在同一个客户端检查渲染、连续移动及设置。模型姿势和画面质量仍需人工检查，需留图时使用下方独立探针命令。 |
+| `load` | 一次启动依次测跨维度、分区、重复放置、文件转换与取消。 |
+| `bench` | 固定 854 × 480、视距 10 和观察位置，在一次启动内采样两档画质。 |
+| `server` | 26.1.2 和 26.2 切换同步后粘贴，26.3 进服前关闭同步并模拟握手失败。 |
+| `full` | 顺序运行 render、load、bench、server，设置测试已包含在 render 中。 |
+
+每个版本固定使用 `root/<版本>/client` 和 `server`。首次建议先运行 `ui`。有模板时单人场景只打开模板副本，否则按种子 1 创建新世界。不同场景会重启 JVM，复用目录与缓存。切换配置、存档和交换文件时会清空框架管理的临时数据。低层探针仍可按下文直接运行，需使用独立目录，避免和框架互相覆盖。
+
+每版每场景只保留 `root/results/<版本>/<场景>.json` 最新成功摘要，失败时保留该版本最近三次日志、崩溃报告和截图。构建失败查看 `root/build.log`。同场景、同模板使用状态且加载样本一致时，对比上次成功结果。FPS 降低超过 10% 或耗时增加超过 15% 时写入 `regressions` 提醒复测。不同硬件、驱动或前置版本需单独设置 root。告警不直接判定测试失败。
+
+1% Low 取最慢 1% 帧的平均耗时换算成 FPS。`heap_mib` 是逐帧采样的 Java 堆已用量最大值，`gc_count` 为采样期内收集次数。加载与维度测试使用中位数，维度测试跳过预热和空场对照。
+
 ## FIX-002 专用服复测
 
 先按项目首页构建发布 JAR。探针使用发行版 Litematica、MaLiLib 和 Servux，测试版客户端从 `dist` 加载实际 JAR。服务器只加载 Servux、测试探针和对应的依赖。

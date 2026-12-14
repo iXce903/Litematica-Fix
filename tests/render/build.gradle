@@ -17,11 +17,14 @@ dependencies {
     runtimeOnly files(new File(deps, "litematica-fabric-${game}-${lite}.jar"),
             new File(deps, "malilib-fabric-${game}-${mali}.jar"))
     runtimeOnly "net.fabricmc.fabric-api:fabric-api:${target.fabricApi}"
-    runtimeOnly files(providers.gradleProperty('probeJar').getOrElse("../../dist/litematica-fix-0.7.0+mc${game}.jar"))
+    def patch = file('../../mod.version').text.trim()
+    runtimeOnly files(providers.gradleProperty('probeJar').getOrElse("../../dist/litematica-fix-${patch}+mc${game}.jar"))
     if (shaders.isPresent()) runtimeOnly fileTree(shaders.get()) { include '*.jar' }
 }
 loom.runs.client {
     runDir instance.absolutePath
+    if (project.hasProperty('restoreWorld')) vmArg "-Dprobe.restore=true"
+    if (project.hasProperty('fixedWindow')) programArgs '--width', '854', '--height', '480'
     if (project.hasProperty('configAfterRender')) vmArg "-DconfigAfterRender=true"
     if (project.hasProperty('suite')) vmArg "-Dsuite=true"
     if (project.hasProperty('conversionFixture')) {

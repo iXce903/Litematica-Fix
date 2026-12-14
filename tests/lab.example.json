@@ -1,0 +1,10 @@
+{
+  "root": "D:/Minecraft-Test/Litematica-Fix/lab",
+  "dependencies": "D:/Minecraft-Test/Shared/dependencies",
+  "mirror": "",
+  "serverTemplate": "D:/Minecraft-Test/Shared/templates/servux",
+  "shaderMods": "D:/Minecraft-Test/Shared/shader-mods",
+  "shaderpack": "D:/Minecraft-Test/Shared/shaderpacks/MakeUp-UltraFast-9.6b.zip",
+  "armor": "D:/Minecraft-Test/Shared/schematics/armor.litematic",
+  "storage": "D:/Minecraft-Test/Shared/schematics/storage.litematic"
+}

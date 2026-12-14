@@ -2,9 +2,14 @@ import java.security.MessageDigest
 plugins { id 'net.fabricmc.fabric-loom' }
 
 def game = project.name
-version = "0.7.0+mc${game}"
+version = rootProject.file('mod.version').text.trim() + "+mc${game}"
 group = 'litematica.fix'
 base.archivesName = 'litematica-fix'
+tasks.register('collectProbeJar', Copy) {
+    dependsOn tasks.named('build')
+    from tasks.named('jar')
+    into rootProject.file('dist')
+}
 sourceSets.main {
     java.setSrcDirs([rootProject.file('src/main/java')])
     resources.setSrcDirs([rootProject.file('src/main/resources')])

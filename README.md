@@ -113,6 +113,8 @@ Servux 仅重试元数据协商，粘贴操作不会自动重发。
 
 ## 从源码构建
 
+三个版本共用 [测试框架](tests/README.md#统一入口)。用 `python -B tests/lab.py auto --plan` 查看本次修改涉及的测试，使用 `full` 运行完整回归。
+
 在项目根目录使用 JDK 25 运行 Gradle Wrapper，一次生成三个版本的 JAR，输出到 `dist/`。
 
 ```powershell

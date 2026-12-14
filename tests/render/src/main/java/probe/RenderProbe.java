@@ -129,6 +129,13 @@ abstract class RenderProbe {
         }
         if (phase == 0 && TestClient.screen(mc) instanceof TitleScreen && TestClient.ready(mc)) {
             phase = 1;
+            if (Boolean.getBoolean("probe.restore")) {
+                System.out.println("TEMPLATE opening clean copy");
+                mc.createWorldOpenFlows().openWorld("probe", () -> {
+                    throw new IllegalStateException("Cannot open baseline world");
+                });
+                return;
+            }
             var config = new LevelSettings("Render probe", GameType.CREATIVE,
                     LevelSettings.DifficultySettings.DEFAULT, true, WorldDataConfiguration.DEFAULT);
             mc.createWorldOpenFlows().createFreshLevel("render-"+System.nanoTime(), config,

@@ -6,7 +6,7 @@ def patched = scenario in ['patched', 'cold', 'disabled']
 def dedicated = providers.gradleProperty('dedicated').isPresent()
 def runId = providers.gradleProperty('runId').get()
 def testRoot = providers.gradleProperty('testRoot').orElse(file('../.local').absolutePath).get()
-def deps = file("${testRoot}/dependencies")
+def deps = file(providers.gradleProperty('upstreamJars').getOrElse("${testRoot}/dependencies"))
 def exchange = file("${testRoot}/exchange/${game}/${runId}")
 def clientDir = providers.gradleProperty('clientDirectory').orElse("${testRoot}/clients/${game}/${runId}").get()
 def serverDir = providers.gradleProperty('serverDirectory').orElse("${testRoot}/server").get()
@@ -29,7 +29,8 @@ dependencies {
         if (game == '26.3') runtimeOnly files(new File(deps, 'fabric-api-0.168.0+26.3.jar'))
     } else if (patched) {
         runtimeOnly "net.fabricmc.fabric-api:fabric-api:${target.fabricApi}"
-        runtimeOnly files("../dist/litematica-fix-0.7.0+mc${game}.jar")
+        def patch = file('../mod.version').text.trim()
+        runtimeOnly files("../dist/litematica-fix-${patch}+mc${game}.jar")
     }
 }
 java { sourceCompatibility = targetCompatibility = JavaVersion.VERSION_25 }
