@@ -38,6 +38,7 @@ abstract class RenderProbe {
     @Unique private harness.DimensionChecks dimensionChecks;
     @Unique private int profile;
     @Unique private long sampleStart, lastFrame;
+    @Unique private long gcStart, peakHeap;
     @Unique private final java.util.ArrayList<Long> timings = new java.util.ArrayList<>();
 
     @Inject(method = "runTick", at = @At("HEAD"))
@@ -48,13 +49,27 @@ abstract class RenderProbe {
         if (limit < 260) throw new AssertionError("Unexpected FPS cap: " + limit);
         long now = System.nanoTime();
         if (lastFrame != 0) timings.add(now - lastFrame);
-        else sampleStart = now;
+        else {
+            sampleStart = now;
+            gcStart = java.lang.management.ManagementFactory.getGarbageCollectorMXBeans().stream()
+                    .mapToLong(java.lang.management.GarbageCollectorMXBean::getCollectionCount).sum();
+            peakHeap = 0;
+        }
+        var runtime = Runtime.getRuntime();
+        peakHeap = Math.max(peakHeap, runtime.totalMemory() - runtime.freeMemory());
         lastFrame = now;
         if (now - sampleStart < 10_000_000_000L) return;
         timings.sort(Long::compare);
         int n = timings.size();
-        System.out.printf(java.util.Locale.ROOT, "GRID frames=%d fps=%.2f p99_ms=%.2f%n",
-                n, n * 1e9 / (now - sampleStart), timings.get((int)(n * .99)) / 1e6);
+        int slow = (n + 99) / 100;
+        long tail = 0;
+        for (int i = n - slow; i < n; i++) tail += timings.get(i);
+        long gc = java.lang.management.ManagementFactory.getGarbageCollectorMXBeans().stream()
+                .mapToLong(java.lang.management.GarbageCollectorMXBean::getCollectionCount).sum() - gcStart;
+        System.out.printf(java.util.Locale.ROOT,
+                "GRID frames=%d fps=%.2f p99_ms=%.2f low1_fps=%.2f max_ms=%.2f heap_mib=%d gc_count=%d%n",
+                n, n * 1e9 / (now - sampleStart), timings.get((int)(n * .99)) / 1e6,
+                slow * 1e9 / tail, timings.getLast() / 1e6, peakHeap >> 20, gc);
         TestClient.capture((Minecraft)(Object)this);
         if (profile == 0 && Boolean.getBoolean("profiles")) {
             var screen = net.minecraft.client.gui.screens.Screen.class;

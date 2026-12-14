@@ -4,7 +4,7 @@
 
 **0.7.0 测试版 · Fabric · Minecraft 26.1.2 / 26.2 / 26.3**
 
-[0.7.0 分区加载与回归测试](docs/LOAD-070.md) · [发布页面](https://github.com/iXce903/Litematica-Fix/releases) · [跨维度复测](docs/DIM-051.md) · [多线程加载实测](docs/LOAD-060.md) · [帧率实测](docs/PERF-040.md) · [反馈问题](https://github.com/iXce903/Litematica-Fix/issues)
+[发布页面](https://github.com/iXce903/Litematica-Fix/releases) · [复测方法](tests/README.md) · [反馈问题](https://github.com/iXce903/Litematica-Fix/issues)
 
 ## 安装与升级
 
@@ -65,7 +65,7 @@ Litematica 和 MaLiLib 还需满足彼此的版本要求。建议优先使用上
 
 **大型存储投影建议使用安装表中的前置版本。** 26.1.2 的 Litematica 0.27.11 和 26.2 的 0.28.5 缺少并行转换所需的接口。补丁仍在后台解析文件，后续由 Litematica 在主线程转换，旧投影可能卡顿数秒。
 
-从放置列表恢复投影仍要等数据就绪，转换时可以复用缓存。后台加载完成后，方块注册表解析、创建放置、上传网格还需要客户端处理。耗时取决于投影格式、方块实体数量和内容重复程度。见[0.7.0 加载实测](docs/LOAD-070.md)和[0.6.0 多线程加载对照](docs/LOAD-060.md)。
+从放置列表恢复投影仍要等数据就绪，转换时可以复用缓存。后台加载完成后，方块注册表解析、创建放置、上传网格还需要客户端处理。耗时取决于投影格式、方块实体数量和内容重复程度。
 
 开启快速移动时，进入世界或切换维度后，远处的投影仍在放置列表里。只有靠近投影的任一启用子区域时，补丁才开始构建独立网格。首次加载按距离分批显示，刚开始看到的可能只有一部分。旋转或镜像时会保留原有网格，等新网格就绪再整体替换。
 
@@ -73,7 +73,7 @@ Litematica 和 MaLiLib 还需满足彼此的版本要求。建议优先使用上
 
 网格构建失败时会短暂等待并重试。连续三次失败后，该放置会交回 Litematica 渲染。可重新启用快速移动或重新添加该放置来再次尝试。
 
-0.5.1 加快了 `.litematic` 方块数据的读取。开启快速移动时，如果投影涉及的区块全部尚未加载，补丁会保留放置索引，等客户端收到区块后再让 Litematica 重建。开启 Litematica 的 `loadEntireSchematics` 后仍会完整加载。本机复测中，26.1.2 返回时间缩短，26.2 和 26.3 的返回中位数比 0.5.0 高约 24 毫秒，详见[三版本跨维度复测](docs/DIM-051.md)。
+0.5.1 加快了 `.litematic` 方块数据的读取。开启快速移动时，如果投影涉及的区块全部尚未加载，补丁会保留放置索引，等客户端收到区块后再让 Litematica 重建。开启 Litematica 的 `loadEntireSchematics` 后仍会完整加载。
 
 切换维度时，补丁会在后台为可能再次使用的较大 `.litematic` 文件预解压，最多保留 64 MiB 原始数据，退出存档或断开连接后清空。返回时会核对文件，缓存尚未就绪时按正常流程读取。Litematica 仍需恢复放置记录和解析投影数据。
 
@@ -105,21 +105,11 @@ Litematica 和 MaLiLib 还需满足彼此的版本要求。建议优先使用上
 
 Litematica 的「通用」设置页末尾还可以调整延迟提交的体积阈值、平滑时长和线程数。移动参数保存在 `config/litematica.json` 的 `FastMove` 分类。粘贴、实体预览和光影开关分别对应 `config/litematica_fix.properties` 中的 `fixServuxPasteRouting`、`entityPreview` 和 `shaderCompatibility`。
 
-## 测试与已知情况
+## 兼容性说明
 
-0.7.0 包含 0.6.1 的稳定性修复，涉及前置版本兼容、后台读取报错、自动放置提示、平滑位移、半透明排序、异步校验以及 Servux 握手。Servux 仅重试元数据协商，粘贴操作不会自动重发。详见[测试记录](docs/LOAD-070.md)。
+Servux 仅重试元数据协商，粘贴操作不会自动重发。
 
-0.5.0 在三个版本中将测试投影远离玩家时的活动网格分区从 1,536 个降至 0。靠近后恢复全部分区。附近新放置的投影开始显示得更早，全部显示和切换维度的耗时仍有波动。详见[加载对照测试](docs/LOAD-050.md)。
-
-0.4.0 在同一大型投影上将原始画质从 58～61 FPS 提升到 89～95 FPS。高性能档变化在 ±2% 内。结果来自固定视角，详见[轮廓合并测试](docs/PERF-040.md)。
-
-0.3.0 在 Intel Iris Xe、854 × 480、无光影的固定视角下，用 256 × 96 × 256 的金块和玻璃投影实测。三个版本原始画质从约 36～37 FPS 提升到 57～59 FPS。高性能预设缩短了绘制距离，达到 217～227 FPS。实际收益取决于模型、视距和硬件，详见[测试方法与分版本结果](docs/PERF-030.md)。
-
-0.2.0 的三个游戏版本均已在无光影、**Complementary Reimagined r5.10.1** 和 **MakeUp Ultra Fast 9.6b** 下实测。测试检查了连续移动、半透明玻璃和五个盔甲架的显示。专用服测试还验证了移动后立即粘贴时的落点和嵌套容器物品数量。
-
-部分版本仍会显示 Litematica 自带的光影提示，Iris 日志也可能出现 `Missing program minecraft:pipeline/debug_points`。实测中上述投影正常显示。其他光影包、显卡和独立 LitematicaPass 的组合尚未验证。
-
-[0.4.2 自定义快捷键](tests/evidence/CONFIG-042.log) · [0.4.1 快捷键与模组切换](tests/evidence/CONFIG-041.log) · [0.4.0 轮廓优化实测](docs/PERF-040.md) · [0.3.0 性能与回归结果](docs/PERF-030.md) · [0.2.0 测试环境与结果](docs/RENDER-020.md) · [测试日志和 JAR 校验值](tests/evidence/RENDER-020.log) · [复测步骤](tests/README.md)
+部分版本仍会显示 Litematica 自带的光影提示，Iris 日志也可能出现 `Missing program minecraft:pipeline/debug_points`。可按[复测方法](tests/README.md)检查光影下的投影显示、移动和配置切换。
 
 ## 从源码构建
 

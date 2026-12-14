@@ -8,7 +8,7 @@ def runId = providers.gradleProperty('runId').get()
 def testRoot = providers.gradleProperty('testRoot').orElse(file('../.local').absolutePath).get()
 def deps = file("${testRoot}/dependencies")
 def exchange = file("${testRoot}/exchange/${game}/${runId}")
-def clientDir = "${testRoot}/clients/${game}/${runId}"
+def clientDir = providers.gradleProperty('clientDirectory').orElse("${testRoot}/clients/${game}/${runId}").get()
 def serverDir = providers.gradleProperty('serverDirectory').orElse("${testRoot}/server").get()
 def target = new Properties()
 file("../versions/${game}/gradle.properties").withInputStream { target.load(it) }

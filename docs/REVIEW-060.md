@@ -1,6 +1,6 @@
 # Litematica Fix 0.6.0 代码审查
 
-后续处理见 [0.7.0 分区加载与稳定性回归](LOAD-070.md)。本文记录 0.6.0 审查时的状态，行号对应当时的源码。
+本文记录 0.6.0 审查时的状态，行号对应当时的源码。
 
 2026-12-14 · Minecraft 26.1.2、26.2、26.3 · 当前工作区，含未提交的实现
 
@@ -41,7 +41,7 @@
 
 ## 后续性能优化
 
-1. **先量实际可见时间。** [0.6.0 测试](LOAD-060.md)中的 26.3 首次 6.55 秒只到加入列表，每组一次。建议拆出读取、数据转换、主线程收尾、首个可见分区、全部近处分区和跨维度恢复。每版分别统计冷启动和热缓存，先做 5 轮，报告中位数、范围、最长帧间隔及堆外内存。
+1. **先量实际可见时间。** 加载耗时应区分文件加入列表和投影首次可见。建议拆出读取、数据转换、主线程收尾、首个可见分区、全部近处分区和跨维度恢复。每版分别统计冷启动和热缓存，先做 5 轮，报告中位数、范围、最长帧间隔及堆外内存。
 2. **优先裁剪分区。** [距离判断](../render/common/java/ml/mypals/litematicafastmove/mesh/PlacementMeshManager.java#L49)只要一个子区域靠近就会[枚举全部启用区域](../render/common/java/ml/mypals/litematicafastmove/mesh/PlacementMeshManager.java#L239)并排序。改为按分区或区域逐步入队，给移动中的相机重新排优先级。测试同一投影含一个近区和一个相距万格的远区。
 3. **限制在途数据。** [转换](../src/main/java/litematica/fix/TileConversions.java#L96)虽然每批 64 条，仍会保留全文件原始标签、输入列表、输出数组及映射。24 MiB 仅限制缓存的序列化数据。建议按区域限制并发和临时内存，分别测重复容器和大量不同物品的投影。切维度时在读取和收集阶段也检查取消，防止失效任务继续占用单个读取线程。
 4. **减少重复扫描。** [每分区读取](../render/common/java/ml/mypals/litematicafastmove/mesh/DetachedBlockView.java#L56)遍历 18³ 个位置，每次[查找方块](../render/common/java/ml/mypals/litematicafastmove/access/PlacementBlockAccessor.java#L70)都可能遍历多个子区域。按分区预筛相交区域，保持重叠顺序和一格邻接边界。另需评估工作线程读取活动世界和可编辑投影时的一致性。
