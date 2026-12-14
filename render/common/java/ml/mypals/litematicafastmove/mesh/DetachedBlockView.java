@@ -21,6 +21,7 @@ final class DetachedBlockView implements BlockAndTintGetter {
     private static final BlockState AIR = Blocks.AIR.defaultBlockState();
 
     private final PlacementBlockAccessor accessor;
+    private final PlacementBlockAccessor.SectionReader reader;
     private final Level lightWorld;
     private final ClientLevel clientLevel;
     private final BlockState[] blockCache = new BlockState[SIZE * SIZE * SIZE];
@@ -32,6 +33,7 @@ final class DetachedBlockView implements BlockAndTintGetter {
 
     DetachedBlockView(PlacementBlockAccessor accessor, Level worldSchematic, ClientLevel clientLevel) {
         this.accessor = accessor;
+        this.reader = accessor.new SectionReader();
         this.lightWorld = worldSchematic;
         this.clientLevel = clientLevel;
     }
@@ -57,6 +59,7 @@ final class DetachedBlockView implements BlockAndTintGetter {
         this.baseX = (sx << 4) - 1;
         this.baseY = (sy << 4) - 1;
         this.baseZ = (sz << 4) - 1;
+        reader.select(baseX, baseY, baseZ);
         boolean hasBlock = false;
         this.hasUnclippedBlocks = false;
         int i = 0;
@@ -64,7 +67,7 @@ final class DetachedBlockView implements BlockAndTintGetter {
             for (int dz = 0; dz < SIZE; dz++) {
                 for (int dx = 0; dx < SIZE; dx++) {
                     int x = this.baseX + dx, y = this.baseY + dy, z = this.baseZ + dz;
-                    BlockState raw = this.accessor.getBlockStateAt(x, y, z);
+                    BlockState raw = reader.get(x, y, z);
                     BlockState state = this.isClipped(x, y, z) ? AIR : raw;
                     if (!this.hasUnclippedBlocks && !raw.isAir() && dx > 0 && dx < 17 && dy > 0 && dy < 17 && dz > 0 && dz < 17) {
                         this.hasUnclippedBlocks = true;

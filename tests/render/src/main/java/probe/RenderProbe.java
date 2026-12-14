@@ -32,12 +32,17 @@ abstract class RenderProbe {
     @Unique private Path fixture;
     @Unique private byte[] original;
 
+    @Unique private harness.ConversionChecks conversionChecks;
+    @Unique private harness.ConfigChecks configChecks;
+    @Unique private harness.LoadChecks loadChecks;
+    @Unique private harness.DimensionChecks dimensionChecks;
     @Unique private int profile;
     @Unique private long sampleStart, lastFrame;
     @Unique private final java.util.ArrayList<Long> timings = new java.util.ArrayList<>();
 
     @Inject(method = "runTick", at = @At("HEAD"))
     private void benchmark(boolean tick, CallbackInfo ci) throws Exception {
+        if (conversionChecks != null) conversionChecks.frame();
         if (phase != 21) return;
         int limit = ((Minecraft)(Object)this).getFramerateLimitTracker().getFramerateLimit();
         if (limit < 260) throw new AssertionError("Unexpected FPS cap: " + limit);
@@ -81,6 +86,32 @@ abstract class RenderProbe {
     @Inject(method = "tick", at = @At("TAIL"))
     private void probe(CallbackInfo ci) throws Exception {
         var mc = (Minecraft)(Object)this;
+        if (conversionChecks != null) {
+            conversionChecks.tick(mc);
+            return;
+        }
+        if (dimensionChecks != null) {
+            dimensionChecks.tick(mc);
+            if (dimensionChecks.done) {
+                dimensionChecks = null;
+                loadChecks = new harness.LoadChecks(mc, Path.of(System.getProperty("grid")));
+            }
+            return;
+        }
+        if (loadChecks != null) {
+            loadChecks.tick(mc);
+            if (loadChecks.done) {
+                loadChecks = null;
+                var holder = fi.dy.masa.litematica.data.SchematicHolder.getInstance();
+                for (var item : java.util.List.copyOf(holder.getAllSchematics())) holder.removeSchematic(item);
+                conversionChecks = new harness.ConversionChecks();
+            }
+            return;
+        }
+        if (configChecks != null) {
+            configChecks.tick();
+            return;
+        }
         if (phase == 0 && TestClient.screen(mc) instanceof TitleScreen && TestClient.ready(mc)) {
             phase = 1;
             var config = new LevelSettings("Render probe", GameType.CREATIVE,
@@ -88,8 +119,24 @@ abstract class RenderProbe {
             mc.createWorldOpenFlows().createFreshLevel("render-"+System.nanoTime(), config,
                     new WorldOptions(1, false, false), WorldPresets::createNormalWorldDimensions, TestClient.screen(mc));
         } else if (phase == 1 && mc.level != null && mc.player != null && ++ticks >= 60) {
+            if (!Boolean.getBoolean("suite") && System.getProperty("conversionFixture") != null) {
+                conversionChecks = new harness.ConversionChecks();
+                return;
+            }
+            if (Boolean.getBoolean("configChecks")) {
+                configChecks = new harness.ConfigChecks(mc);
+                return;
+            }
             if (System.getProperty("grid") != null) {
                 var grid = Path.of(System.getProperty("grid"));
+                if (Integer.getInteger("dimensionRounds", 0) > 0) {
+                    dimensionChecks = new harness.DimensionChecks(mc, grid);
+                    return;
+                }
+                if (Boolean.getBoolean("loadChecks")) {
+                    loadChecks = new harness.LoadChecks(mc, grid);
+                    return;
+                }
                 var model = LitematicaSchematic.createFromFile(grid.getParent(), grid.getFileName().toString());
                 origin = new BlockPos(0, 192, 0);
                 mc.getSingleplayerServer().submit(() -> {
@@ -126,9 +173,25 @@ abstract class RenderProbe {
             var active = mesh.getClass().getDeclaredField("active");
             active.setAccessible(true);
             int size = ((java.util.Map<?,?>) active.get(mesh)).size();
-            if (size < 1536 && ticks < 1600) return;
-            if (size != 1536) throw new AssertionError("Grid incomplete " + size);
+            int expected = harness.LoadChecks.expected(mc, placement.getOrigin());
+            if (size < expected && ticks < 1600) return;
+            if (size < expected || size > 1536) throw new AssertionError("Grid incomplete " + size);
             if (Boolean.getBoolean("profiles")) {
+                long outlineIndices = 0;
+                for (Object section : ((java.util.Map<?, ?>) active.get(mesh)).values()) {
+                    var layers = section.getClass().getDeclaredMethod("layers");
+                    layers.setAccessible(true);
+                    for (Object layer : (java.util.List<?>) layers.invoke(section)) {
+                        var overlay = layer.getClass().getDeclaredMethod("overlay");
+                        overlay.setAccessible(true);
+                        if (overlay.invoke(layer) instanceof Enum<?> type && type.name().equals("FAKE_OUTLINE")) {
+                            var count = layer.getClass().getDeclaredMethod("indexCount");
+                            count.setAccessible(true);
+                            outlineIndices += (int) count.invoke(layer);
+                        }
+                    }
+                }
+                System.out.println("GRID outlineIndices=" + outlineIndices);
                 var index = mesh.getClass().getDeclaredField("visibility");
                 index.setAccessible(true);
                 var selection = index.get(mesh);
@@ -170,7 +233,21 @@ abstract class RenderProbe {
             var mesh = ((java.util.Map<?,?>) field.get(null)).get(placement);
             var active = mesh.getClass().getDeclaredField("active");
             active.setAccessible(true);
-            if (((java.util.Map<?,?>) active.get(mesh)).isEmpty()) throw new AssertionError("Empty mesh");
+            var sections = ((java.util.Map<?,?>) active.get(mesh)).values();
+            if (sections.isEmpty()) throw new AssertionError("Empty mesh");
+            int overlays = 0, blocksDrawn = 0;
+            for (var section : sections) {
+                var layers = section.getClass().getDeclaredMethod("layers");
+                layers.setAccessible(true);
+                for (var layer : (java.util.List<?>) layers.invoke(section)) {
+                    var overlay = layer.getClass().getDeclaredMethod("overlay");
+                    overlay.setAccessible(true);
+                    if (overlay.invoke(layer) != null) overlays++;
+                    else blocksDrawn++;
+                }
+            }
+            if (overlays == 0 || blocksDrawn == 0) throw new AssertionError("Missing layers");
+            System.out.println("MESH_PROBE terrain=" + blocksDrawn + " overlay=" + overlays);
             TestClient.capture(mc);
             framesBefore = compositeCount();
             ticks = 0; phase = 6;
@@ -231,7 +308,9 @@ abstract class RenderProbe {
             System.out.println("SETTINGS_PROBE opened and saved");
             phase = 10; ticks = 0;
         } else if (phase == 10 && ++ticks >= 20) {
-            mc.stop();
+            if (Boolean.getBoolean("configAfterRender")) {
+                configChecks = new harness.ConfigChecks(mc);
+            } else mc.stop();
         }
     }
 }

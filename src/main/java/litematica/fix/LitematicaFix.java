@@ -7,6 +7,8 @@ import java.nio.file.StandardCopyOption;
 import java.util.Properties;
 import fi.dy.masa.litematica.config.Configs;
 import fi.dy.masa.litematica.network.ServuxLitematicaPacket;
+import fi.dy.masa.malilib.registry.Registry;
+import fi.dy.masa.malilib.util.data.ModInfo;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.loader.api.FabricLoader;
@@ -15,19 +17,23 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public final class LitematicaFix implements ClientModInitializer {
+    static final ModInfo MOD_INFO = new ModInfo("litematica_fix", "Litematica Fix", () -> new FixConfigScreen(null));
     private static final Logger LOGGER = LoggerFactory.getLogger("Litematica Fix");
     private static final String SETTING = "fixServuxPasteRouting";
     private static final Path CONFIG = FabricLoader.getInstance().getConfigDir().resolve("litematica_fix.properties");
     private static volatile boolean enabled = loadSetting(SETTING);
     private static volatile boolean preview = loadSetting("entityPreview");
     private static volatile boolean shaders = loadSetting("shaderCompatibility");
+    private static volatile ConfigShortcut shortcut = loadShortcut();
     public static final boolean SHADERS_AT_STARTUP = shaders;
 
     public static boolean entityPreview() { return preview; }
     static boolean shaderSetting() { return shaders; }
+    public static ConfigShortcut shortcut() { return shortcut; }
 
     @Override
     public void onInitializeClient() {
+        Registry.CONFIG_SCREEN.registerConfigScreenFactory(MOD_INFO);
         LOGGER.info("[FIX-002] Independent Servux paste routing: {}", enabled);
     }
 
@@ -43,11 +49,12 @@ public final class LitematicaFix implements ClientModInitializer {
         return enabled;
     }
 
-    static void saveSetting(boolean value, boolean entities, boolean iris) throws IOException {
+    static void saveSetting(boolean value, boolean entities, boolean iris, ConfigShortcut binding) throws IOException {
         var properties = readProperties();
         properties.setProperty(SETTING, Boolean.toString(value));
         properties.setProperty("entityPreview", Boolean.toString(entities));
         properties.setProperty("shaderCompatibility", Boolean.toString(iris));
+        properties.setProperty("configShortcut", binding.encode());
         Files.createDirectories(CONFIG.getParent());
         var temporary = Files.createTempFile(CONFIG.getParent(), "litematica_fix", ".tmp");
         try {
@@ -61,6 +68,7 @@ public final class LitematicaFix implements ClientModInitializer {
         enabled = value;
         preview = entities;
         shaders = iris;
+        shortcut = binding;
     }
 
     private static Properties readProperties() throws IOException {
@@ -71,6 +79,16 @@ public final class LitematicaFix implements ClientModInitializer {
             }
         }
         return properties;
+    }
+
+    private static ConfigShortcut loadShortcut() {
+        try {
+            String value = readProperties().getProperty("configShortcut");
+            return value == null ? ConfigShortcut.DEFAULT : ConfigShortcut.decode(value);
+        } catch (IOException | RuntimeException error) {
+            LOGGER.warn("Cannot read configShortcut in {}, using T + F", CONFIG, error);
+            return ConfigShortcut.DEFAULT;
+        }
     }
 
     private static boolean loadSetting(String key) {

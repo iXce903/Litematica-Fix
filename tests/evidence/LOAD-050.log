@@ -1,0 +1,264 @@
+Litematica Fix 0.5.0 | 2026-12-14 | Java 25 | Loader 0.20.1 | Intel Iris Xe
+LOAD_PROBE singleplayer, no shaders, render distance 10. Baseline 0.4.2, then 0.5.0.
+Times in ms. See docs/LOAD-050.md for setup, limits and interpretation.
+
+litematica-fix-0.4.2+mc26.1.2.jar SHA256 e932edbce69c8178a1323212edd22605842f7ea11f67e459ec12b1738f12ca2d
+litematica-fix-0.5.0+mc26.1.2.jar SHA256 685e5dbaf08abc9d832c733c197ab72f287bcd118ce9e499ac394ae2812dea14
+
+render-26.1.2-oldLoad5a.log
+- litematica 0.27.15
+- litematica_fix 0.4.2+mc26.1.2
+- malilib 0.28.13
+[11:27:59] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE DataManager.load_ms=7.7706 placements=0
+[11:28:02] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE read_ms=52.0393 create_add_ms=66.5221 spawn=BlockPos{x=150, y=75, z=170} origin=BlockPos{x=10000, y=192, z=0}
+[11:28:06] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE remote phase=0 active=1536
+[11:28:06] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE DataManager.load_ms=4.7082 placements=0
+[11:28:11] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE DataManager.load_ms=38.5847 placements=1
+[11:28:12] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE back_in_game_ms=856.0083
+[11:28:14] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE remote phase=4 active=1536
+[11:28:14] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE approach active=1536 visible=790
+[11:28:15] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE first_visible_ms=1282.5324 active=1536 visible=212
+[11:28:15] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE ready_ms=1285.2668 active=1536
+BUILD SUCCESSFUL in 1m 9s
+
+render-26.1.2-stage5b.log
+- litematica 0.27.15
+- litematica_fix 0.5.0+mc26.1.2
+- malilib 0.28.13
+[11:31:57] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE DataManager.load_ms=5.7239 placements=0
+[11:32:00] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE read_ms=24.261 create_add_ms=25.8479 spawn=BlockPos{x=159, y=75, z=168} origin=BlockPos{x=10000, y=192, z=0}
+[11:32:02] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE remote phase=0 active=0
+[11:32:02] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE DataManager.load_ms=2.8715 placements=0
+[11:32:07] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE DataManager.load_ms=33.3679 placements=1
+[11:32:08] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE back_in_game_ms=651.7737
+[11:32:10] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE remote phase=4 active=0
+[11:32:13] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE approach active=1536 visible=824
+[11:32:13] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE first_visible_ms=277.3615 active=136 visible=34
+[11:32:14] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE ready_ms=1137.5723 active=1536
+[11:32:15] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE atomic replacement passed
+[11:32:20] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE eviction and move back passed
+[11:32:21] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE dense_bytes=897025 upstream_ms=45.9887 buffered_ms=21.113
+[11:32:21] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE DataManager.load_ms=14.6853 placements=0
+[11:32:23] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE prepared_bytes=1573244
+[11:32:23] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE DataManager.load_ms=46.6543 placements=1
+[11:32:23] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE file return passed
+BUILD SUCCESSFUL in 1m 16s
+
+render-26.1.2-irisLoad5b.log
+- iris 1.11.4+mc26.1.2
+- litematica 0.27.15
+- litematica_fix 0.5.0+mc26.1.2
+- malilib 0.28.13
+- sodium 0.9.2+mc26.1.2
+[11:35:53] [Render thread/INFO] (Iris) Using shaderpack: MakeUp-UltraFast-9.6b.zip
+[11:36:35] [Render thread/INFO] (Minecraft) [STDOUT]: MESH_PROBE deferred six moves settled, EXIT frames=633
+[11:36:40] [Render thread/INFO] (Minecraft) [STDOUT]: LAYER_PROBE single layer and restore captured
+[11:36:43] [Render thread/INFO] (Minecraft) [STDOUT]: SETTINGS_PROBE opened and saved
+BUILD SUCCESSFUL in 1m 23s
+Unique armor stand positions 5, screenshots 7
+
+26.1.2-load5b-patched-client.log
+- litematica 0.27.15
+- litematica_fix 0.5.0+mc26.1.2
+- malilib 0.28.13
+[11:40:22] [Render thread/INFO] (Minecraft) [STDOUT]: FIX002_PROBE paste sync=true
+[11:40:30] [Render thread/INFO] (Minecraft) [STDOUT]: FIX002_PROBE paste sync=false
+[11:40:30] [Render thread/INFO] (Minecraft) [STDOUT]: FIX002_PROBE deferred move committed on same-tick paste
+[11:40:35] [Render thread/INFO] (Minecraft) [STDOUT]: FIX002_PROBE fixture unchanged and dedicated server assertions passed
+BUILD SUCCESSFUL in 45s
+
+26.1.2-load5b-patched-server.log
+- servux 0.10.8
+FIX002_PROBE server sync=on nested=2 expected=2
+FIX002_PROBE server sync=off nested=2 expected=2
+BUILD SUCCESSFUL in 1m 12s
+
+litematica-fix-0.4.2+mc26.2.jar SHA256 4c28ca8656466239040ca6007fda476fba1edff4fbd7fe71e16c274bae8f439f
+litematica-fix-0.5.0+mc26.2.jar SHA256 559c81260ef9893f989bdd78cb79f58afbf46821bdb12c8d37054daa41a0cf79
+
+render-26.2-oldLoad5a.log
+- litematica 0.28.9
+- litematica_fix 0.4.2+mc26.2
+- malilib 0.29.7
+[11:26:49] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE DataManager.load_ms=4.8805 placements=0
+[11:26:51] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE read_ms=42.4851 create_add_ms=47.9627 spawn=BlockPos{x=162, y=75, z=156} origin=BlockPos{x=10000, y=192, z=0}
+[11:26:55] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE remote phase=0 active=1536
+[11:26:55] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE DataManager.load_ms=3.4388 placements=0
+[11:27:00] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE DataManager.load_ms=42.3972 placements=1
+[11:27:01] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE back_in_game_ms=951.0158
+[11:27:04] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE remote phase=4 active=1536
+[11:27:04] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE approach active=1536 visible=790
+[11:27:06] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE first_visible_ms=1136.0579 active=1536 visible=212
+[11:27:06] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE ready_ms=1138.8547 active=1536
+BUILD SUCCESSFUL in 1m 10s
+
+render-26.2-stage5b.log
+- litematica 0.28.9
+- litematica_fix 0.5.0+mc26.2
+- malilib 0.29.7
+[11:30:38] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE DataManager.load_ms=7.8547 placements=0
+[11:30:41] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE read_ms=34.7554 create_add_ms=32.0099 spawn=BlockPos{x=150, y=70, z=163} origin=BlockPos{x=10000, y=192, z=0}
+[11:30:43] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE remote phase=0 active=0
+[11:30:43] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE DataManager.load_ms=2.9881 placements=0
+[11:30:48] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE DataManager.load_ms=38.0246 placements=1
+[11:30:49] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE back_in_game_ms=662.0886
+[11:30:51] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE remote phase=4 active=0
+[11:30:55] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE approach active=1536 visible=824
+[11:30:55] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE first_visible_ms=263.2054 active=104 visible=23
+[11:30:56] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE ready_ms=1799.2154 active=1536
+[11:30:58] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE atomic replacement passed
+[11:31:05] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE eviction and move back passed
+[11:31:05] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE dense_bytes=897025 upstream_ms=32.4326 buffered_ms=15.0467
+[11:31:05] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE DataManager.load_ms=8.2706 placements=0
+[11:31:07] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE prepared_bytes=1573244
+[11:31:07] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE DataManager.load_ms=26.9502 placements=1
+[11:31:07] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE file return passed
+BUILD SUCCESSFUL in 1m 22s
+
+render-26.2-irisLoad5b.log
+- iris 1.11.4+mc26.2
+- litematica 0.28.9
+- litematica_fix 0.5.0+mc26.2
+- malilib 0.29.7
+- sodium 0.9.2+mc26.2
+[11:34:29] [Render thread/INFO] (Iris) Using shaderpack: MakeUp-UltraFast-9.6b.zip
+[11:35:11] [Render thread/INFO] (Minecraft) [STDOUT]: MESH_PROBE deferred six moves settled, EXIT frames=871
+[11:35:16] [Render thread/INFO] (Minecraft) [STDOUT]: LAYER_PROBE single layer and restore captured
+[11:35:19] [Render thread/INFO] (Minecraft) [STDOUT]: SETTINGS_PROBE opened and saved
+BUILD SUCCESSFUL in 1m 25s
+Unique armor stand positions 5, screenshots 7
+
+26.2-load5b-patched-client.log
+- litematica 0.28.9
+- litematica_fix 0.5.0+mc26.2
+- malilib 0.29.7
+[11:39:09] [Render thread/INFO] (Minecraft) [STDOUT]: FIX002_PROBE paste sync=true
+[11:39:17] [Render thread/INFO] (Minecraft) [STDOUT]: FIX002_PROBE paste sync=false
+[11:39:17] [Render thread/INFO] (Minecraft) [STDOUT]: FIX002_PROBE deferred move committed on same-tick paste
+[11:39:23] [Render thread/INFO] (Minecraft) [STDOUT]: FIX002_PROBE fixture unchanged and dedicated server assertions passed
+BUILD SUCCESSFUL in 45s
+
+26.2-load5b-patched-server.log
+- servux 0.11.6
+FIX002_PROBE server sync=on nested=2 expected=2
+FIX002_PROBE server sync=off nested=2 expected=2
+BUILD SUCCESSFUL in 1m 12s
+
+litematica-fix-0.4.2+mc26.3.jar SHA256 c01285ca09e8aec43c39574254f13f4296870e8dc3f3228648b1188f1c1eaa9c
+litematica-fix-0.5.0+mc26.3.jar SHA256 80ee29aeb0074b959b6396a412b6b185f9f36eb839089d8bfc07aa8da5d9ac70
+
+render-26.3-oldLoad5a.log
+- litematica 0.29.2
+- litematica_fix 0.4.2+mc26.3
+- malilib 0.30.3
+[11:25:31] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE DataManager.load_ms=6.7236 placements=0
+[11:25:34] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE read_ms=93.1949 create_add_ms=73.746 spawn=BlockPos{x=152, y=71, z=150} origin=BlockPos{x=10000, y=192, z=0}
+[11:25:41] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE remote phase=0 active=1536
+[11:25:42] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE DataManager.load_ms=3.5974 placements=0
+[11:25:46] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE DataManager.load_ms=47.8483 placements=1
+[11:25:46] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE back_in_game_ms=754.1411
+[11:25:49] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE remote phase=4 active=1536
+[11:25:50] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE approach active=1536 visible=790
+[11:25:53] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE first_visible_ms=3479.5476 active=1536 visible=212
+[11:25:53] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE ready_ms=3483.1403 active=1536
+BUILD SUCCESSFUL in 1m 16s
+
+render-26.3-stage5b.log
+- litematica 0.29.2
+- litematica_fix 0.5.0+mc26.3
+- malilib 0.30.3
+[11:29:15] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE DataManager.load_ms=6.3137 placements=0
+[11:29:18] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE read_ms=47.3724 create_add_ms=36.7856 spawn=BlockPos{x=166, y=77, z=163} origin=BlockPos{x=10000, y=192, z=0}
+[11:29:20] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE remote phase=0 active=0
+[11:29:20] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE DataManager.load_ms=2.9524 placements=0
+[11:29:24] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE DataManager.load_ms=62.6135 placements=1
+[11:29:24] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE back_in_game_ms=852.0866
+[11:29:26] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE remote phase=4 active=0
+[11:29:31] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE approach active=1536 visible=824
+[11:29:32] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE first_visible_ms=639.2537 active=168 visible=43
+[11:29:34] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE ready_ms=2441.4678 active=1536
+[11:29:35] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE atomic replacement passed
+[11:29:41] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE eviction and move back passed
+[11:29:41] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE dense_bytes=897025 upstream_ms=38.8863 buffered_ms=14.0445
+[11:29:41] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE DataManager.load_ms=15.9686 placements=0
+[11:29:43] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE prepared_bytes=1573244
+[11:29:43] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE DataManager.load_ms=29.3479 placements=1
+[11:29:44] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE file return passed
+BUILD SUCCESSFUL in 1m 24s
+
+render-26.3-irisLoad5b.log
+- iris 1.11.6+mc26.3
+- litematica 0.29.2
+- litematica_fix 0.5.0+mc26.3
+- malilib 0.30.3
+- sodium 0.9.3-alpha.1+mc26.3
+[11:33:00] [Render thread/INFO] (Iris) Using shaderpack: MakeUp-UltraFast-9.6b.zip
+[11:33:44] [Render thread/INFO] (Minecraft) [STDOUT]: MESH_PROBE deferred six moves settled, EXIT frames=823
+[11:33:49] [Render thread/INFO] (Minecraft) [STDOUT]: LAYER_PROBE single layer and restore captured
+[11:33:53] [Render thread/INFO] (Minecraft) [STDOUT]: SETTINGS_PROBE opened and saved
+BUILD SUCCESSFUL in 1m 30s
+Unique armor stand positions 5, screenshots 7
+
+26.3-load5b-patched-client.log
+- litematica 0.29.2
+- litematica_fix 0.5.0+mc26.3
+- malilib 0.30.3
+[11:37:55] [Render thread/INFO] (Minecraft) [STDOUT]: FIX002_PROBE paste sync=true
+[11:38:03] [Render thread/INFO] (Minecraft) [STDOUT]: FIX002_PROBE paste sync=false
+[11:38:03] [Render thread/INFO] (Minecraft) [STDOUT]: FIX002_PROBE deferred move committed on same-tick paste
+[11:38:08] [Render thread/INFO] (Minecraft) [STDOUT]: FIX002_PROBE fixture unchanged and dedicated server assertions passed
+BUILD SUCCESSFUL in 48s
+
+26.3-load5b-patched-server.log
+- servux 0.12.3
+FIX002_PROBE server sync=on nested=2 expected=2
+FIX002_PROBE server sync=off nested=2 expected=2
+BUILD SUCCESSFUL in 1m 21s
+
+render-26.2-oldRepeat1.log
+- litematica 0.28.9
+- litematica_fix 0.4.2+mc26.2
+- malilib 0.29.7
+[11:42:40] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE DataManager.load_ms=4.6701 placements=0
+[11:42:43] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE read_ms=47.8411 create_add_ms=45.7688 spawn=BlockPos{x=170, y=75, z=159} origin=BlockPos{x=10000, y=192, z=0}
+[11:42:46] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE remote phase=0 active=1536
+[11:42:46] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE DataManager.load_ms=4.3962 placements=0
+[11:42:51] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE DataManager.load_ms=35.0277 placements=1
+[11:42:52] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE back_in_game_ms=816.0245
+[11:42:54] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE remote phase=4 active=1536
+[11:42:55] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE approach active=1536 visible=790
+[11:42:56] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE first_visible_ms=1528.6425 active=1536 visible=212
+[11:42:56] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE ready_ms=1530.6156 active=1536
+[11:42:59] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE first_visible_ms=1226.5437 active=1536 visible=212
+[11:42:59] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE ready_ms=1226.8418 active=1536
+[11:43:01] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE first_visible_ms=852.8182 active=1536 visible=212
+[11:43:01] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE ready_ms=853.3364 active=1536
+[11:43:04] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE first_visible_ms=1002.825 active=1536 visible=212
+[11:43:04] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE ready_ms=1002.9923 active=1536
+[11:43:06] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE first_visible_ms=694.4077 active=1536 visible=212
+[11:43:06] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE ready_ms=694.5223 active=1536
+BUILD SUCCESSFUL in 1m 12s
+
+render-26.2-stage5Repeat1.log
+- litematica 0.28.9
+- litematica_fix 0.5.0+mc26.2
+- malilib 0.29.7
+[11:41:25] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE DataManager.load_ms=4.7244 placements=0
+[11:41:28] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE read_ms=37.2921 create_add_ms=45.1988 spawn=BlockPos{x=157, y=71, z=151} origin=BlockPos{x=10000, y=192, z=0}
+[11:41:30] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE remote phase=0 active=0
+[11:41:30] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE DataManager.load_ms=3.459 placements=0
+[11:41:35] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE DataManager.load_ms=36.989 placements=1
+[11:41:35] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE back_in_game_ms=557.0095
+[11:41:37] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE remote phase=4 active=0
+[11:41:41] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE approach active=1536 visible=824
+[11:41:42] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE first_visible_ms=1028.1982 active=200 visible=51
+[11:41:43] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE ready_ms=1742.831 active=1536
+[11:41:45] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE first_visible_ms=253.847 active=168 visible=34
+[11:41:46] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE ready_ms=1089.4005 active=1536
+[11:41:48] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE first_visible_ms=196.4561 active=168 visible=34
+[11:41:48] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE ready_ms=690.9745 active=1536
+[11:41:50] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE first_visible_ms=203.7685 active=264 visible=61
+[11:41:50] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE ready_ms=748.2067 active=1536
+[11:41:52] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE first_visible_ms=205.6609 active=200 visible=43
+[11:41:53] [Render thread/INFO] (Minecraft) [STDOUT]: LOAD_PROBE ready_ms=704.109 active=1536
+BUILD SUCCESSFUL in 1m 17s

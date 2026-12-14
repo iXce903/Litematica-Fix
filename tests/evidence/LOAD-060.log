@@ -1,0 +1,79 @@
+LOAD-060 | Java 25 | Windows | Intel Iris Xe | 4 GiB Java heap | SHA-256
+
+2e337efea52f425fc6c85b93c4c11f7d5a2fb6cc2539d6abea23d2bff82131a5  litematica-fix-0.5.1+mc26.1.2.jar
+CONVERT round=0 button_ms=9667.8 total_ms=9742.2 max_gap_ms=9678.0 samples=2 heap_mib=851 tiles=28954 entities=206 sha=2e3e39186b5054dc643d6945e2f169ec485a73d9cfc9714aedaf8b993a1dbd1b
+CONVERT palette=e0eef7a7c4e291c109e5e38cd4eb2ef85983e04a36aa282fffc05e2193f14b2b
+CONVERT round=1 button_ms=6413.8 total_ms=6428.2 max_gap_ms=6421.1 samples=2 heap_mib=1425 tiles=28954 entities=206 sha=2e3e39186b5054dc643d6945e2f169ec485a73d9cfc9714aedaf8b993a1dbd1b
+CONVERT palette=e0eef7a7c4e291c109e5e38cd4eb2ef85983e04a36aa282fffc05e2193f14b2b
+CONVERT round=2 button_ms=6060.0 total_ms=6070.4 max_gap_ms=6065.6 samples=2 heap_mib=1422 tiles=28954 entities=206 sha=2e3e39186b5054dc643d6945e2f169ec485a73d9cfc9714aedaf8b993a1dbd1b
+CONVERT palette=e0eef7a7c4e291c109e5e38cd4eb2ef85983e04a36aa282fffc05e2193f14b2b
+CONVERT PASS
+
+83668bcb2f5518382b42c32abcf47f8fa04640ea0015de32050aba343cfecd2b  litematica-fix-0.6.0+mc26.1.2.jar
+CONVERT raw=2e3e39186b5054dc643d6945e2f169ec485a73d9cfc9714aedaf8b993a1dbd1b
+CONVERT round=0 button_ms=2.7 total_ms=2197.1 max_gap_ms=69.8 samples=309 heap_mib=1114 tiles=28954 entities=206 sha=96273a9979293ab2cc13770aa849b7fa685721a36f366049c68bee3d0a09bb25
+CONVERT palette=e0eef7a7c4e291c109e5e38cd4eb2ef85983e04a36aa282fffc05e2193f14b2b
+CONVERT raw=2e3e39186b5054dc643d6945e2f169ec485a73d9cfc9714aedaf8b993a1dbd1b
+CONVERT round=1 button_ms=0.9 total_ms=379.0 max_gap_ms=54.8 samples=54 heap_mib=1247 tiles=28954 entities=206 sha=96273a9979293ab2cc13770aa849b7fa685721a36f366049c68bee3d0a09bb25
+CONVERT palette=e0eef7a7c4e291c109e5e38cd4eb2ef85983e04a36aa282fffc05e2193f14b2b
+CONVERT raw=2e3e39186b5054dc643d6945e2f169ec485a73d9cfc9714aedaf8b993a1dbd1b
+CONVERT round=2 button_ms=304.2 total_ms=318.8 max_gap_ms=312.9 samples=2 heap_mib=884 tiles=28954 entities=206 sha=96273a9979293ab2cc13770aa849b7fa685721a36f366049c68bee3d0a09bb25
+CONVERT palette=e0eef7a7c4e291c109e5e38cd4eb2ef85983e04a36aa282fffc05e2193f14b2b
+CONVERT duplicate click, closed screen, auto placement and dimension restore passed
+CONVERT raw=2e3e39186b5054dc643d6945e2f169ec485a73d9cfc9714aedaf8b993a1dbd1b
+CONVERT restore sha=96273a9979293ab2cc13770aa849b7fa685721a36f366049c68bee3d0a09bb25
+CONVERT palette=e0eef7a7c4e291c109e5e38cd4eb2ef85983e04a36aa282fffc05e2193f14b2b
+CONVERT pending request invalidated
+CONVERT PASS
+
+5ec1e4e6fedab6c14931ddc3b06e6bc2d65611d5a2ca96e9cb0f15339c350906  litematica-fix-0.5.1+mc26.2.jar
+CONVERT round=0 button_ms=12140.0 total_ms=12191.3 max_gap_ms=12148.2 samples=2 heap_mib=1288 tiles=28954 entities=206 sha=2e3e39186b5054dc643d6945e2f169ec485a73d9cfc9714aedaf8b993a1dbd1b
+CONVERT round=1 button_ms=8153.5 total_ms=8163.2 max_gap_ms=8159.1 samples=2 heap_mib=782 tiles=28954 entities=206 sha=2e3e39186b5054dc643d6945e2f169ec485a73d9cfc9714aedaf8b993a1dbd1b
+CONVERT round=2 button_ms=7868.5 total_ms=7877.1 max_gap_ms=7873.0 samples=2 heap_mib=658 tiles=28954 entities=206 sha=2e3e39186b5054dc643d6945e2f169ec485a73d9cfc9714aedaf8b993a1dbd1b
+CONVERT PASS
+
+1e96f2b18ab8f75704a6e818d6d24155f2db35ae1f46d641caee08bfc4a6d88f  litematica-fix-0.6.0+mc26.2.jar
+CONVERT raw=2e3e39186b5054dc643d6945e2f169ec485a73d9cfc9714aedaf8b993a1dbd1b
+CONVERT round=0 button_ms=3.6 total_ms=3825.1 max_gap_ms=41.7 samples=625 heap_mib=1272 tiles=28954 entities=206 sha=96273a9979293ab2cc13770aa849b7fa685721a36f366049c68bee3d0a09bb25
+CONVERT palette=e0eef7a7c4e291c109e5e38cd4eb2ef85983e04a36aa282fffc05e2193f14b2b
+CONVERT raw=2e3e39186b5054dc643d6945e2f169ec485a73d9cfc9714aedaf8b993a1dbd1b
+CONVERT round=1 button_ms=0.9 total_ms=641.5 max_gap_ms=49.6 samples=85 heap_mib=1083 tiles=28954 entities=206 sha=96273a9979293ab2cc13770aa849b7fa685721a36f366049c68bee3d0a09bb25
+CONVERT palette=e0eef7a7c4e291c109e5e38cd4eb2ef85983e04a36aa282fffc05e2193f14b2b
+CONVERT raw=2e3e39186b5054dc643d6945e2f169ec485a73d9cfc9714aedaf8b993a1dbd1b
+CONVERT round=2 button_ms=383.5 total_ms=395.8 max_gap_ms=388.5 samples=2 heap_mib=733 tiles=28954 entities=206 sha=96273a9979293ab2cc13770aa849b7fa685721a36f366049c68bee3d0a09bb25
+CONVERT palette=e0eef7a7c4e291c109e5e38cd4eb2ef85983e04a36aa282fffc05e2193f14b2b
+CONVERT duplicate click, closed screen, auto placement and dimension restore passed
+CONVERT raw=2e3e39186b5054dc643d6945e2f169ec485a73d9cfc9714aedaf8b993a1dbd1b
+CONVERT restore sha=96273a9979293ab2cc13770aa849b7fa685721a36f366049c68bee3d0a09bb25
+CONVERT palette=e0eef7a7c4e291c109e5e38cd4eb2ef85983e04a36aa282fffc05e2193f14b2b
+CONVERT pending request invalidated
+CONVERT PASS
+
+7bdac7ba220de7c5e5f3f8daf5a9e15fcb0d72b6f70ea5ee39f00e14b06fe4eb  litematica-fix-0.5.1+mc26.3.jar
+CONVERT raw=ba138502b68f23015dde21170efe6ec334cf6b8240f5429080c36c5cdccc1258
+CONVERT round=0 button_ms=20209.9 total_ms=20264.9 max_gap_ms=20223.1 samples=2 heap_mib=689 tiles=28954 entities=206 sha=f1c796575817744518f3d11242ae6ce020ef360531581c94568021abb594e8e8
+CONVERT palette=e0eef7a7c4e291c109e5e38cd4eb2ef85983e04a36aa282fffc05e2193f14b2b
+CONVERT raw=ba138502b68f23015dde21170efe6ec334cf6b8240f5429080c36c5cdccc1258
+CONVERT round=1 button_ms=14974.5 total_ms=14992.6 max_gap_ms=14982.2 samples=2 heap_mib=847 tiles=28954 entities=206 sha=f1c796575817744518f3d11242ae6ce020ef360531581c94568021abb594e8e8
+CONVERT palette=e0eef7a7c4e291c109e5e38cd4eb2ef85983e04a36aa282fffc05e2193f14b2b
+CONVERT raw=ba138502b68f23015dde21170efe6ec334cf6b8240f5429080c36c5cdccc1258
+CONVERT round=2 button_ms=14124.9 total_ms=14138.5 max_gap_ms=14129.8 samples=2 heap_mib=867 tiles=28954 entities=206 sha=f1c796575817744518f3d11242ae6ce020ef360531581c94568021abb594e8e8
+CONVERT palette=e0eef7a7c4e291c109e5e38cd4eb2ef85983e04a36aa282fffc05e2193f14b2b
+CONVERT PASS
+
+8c4bd7530c723e0b68b9b537549a1da63dfc29f901a4ffa26369568e160833f9  litematica-fix-0.6.0+mc26.3.jar
+CONVERT raw=ba138502b68f23015dde21170efe6ec334cf6b8240f5429080c36c5cdccc1258
+CONVERT round=0 button_ms=3.2 total_ms=6547.0 max_gap_ms=56.7 samples=875 heap_mib=1506 tiles=28954 entities=206 sha=f1c796575817744518f3d11242ae6ce020ef360531581c94568021abb594e8e8
+CONVERT palette=e0eef7a7c4e291c109e5e38cd4eb2ef85983e04a36aa282fffc05e2193f14b2b
+CONVERT raw=ba138502b68f23015dde21170efe6ec334cf6b8240f5429080c36c5cdccc1258
+CONVERT round=1 button_ms=0.7 total_ms=622.7 max_gap_ms=44.8 samples=122 heap_mib=1204 tiles=28954 entities=206 sha=f1c796575817744518f3d11242ae6ce020ef360531581c94568021abb594e8e8
+CONVERT palette=e0eef7a7c4e291c109e5e38cd4eb2ef85983e04a36aa282fffc05e2193f14b2b
+CONVERT raw=ba138502b68f23015dde21170efe6ec334cf6b8240f5429080c36c5cdccc1258
+CONVERT round=2 button_ms=329.7 total_ms=335.6 max_gap_ms=332.7 samples=2 heap_mib=714 tiles=28954 entities=206 sha=f1c796575817744518f3d11242ae6ce020ef360531581c94568021abb594e8e8
+CONVERT palette=e0eef7a7c4e291c109e5e38cd4eb2ef85983e04a36aa282fffc05e2193f14b2b
+CONVERT duplicate click, closed screen, auto placement and dimension restore passed
+CONVERT raw=ba138502b68f23015dde21170efe6ec334cf6b8240f5429080c36c5cdccc1258
+CONVERT restore sha=f1c796575817744518f3d11242ae6ce020ef360531581c94568021abb594e8e8
+CONVERT palette=e0eef7a7c4e291c109e5e38cd4eb2ef85983e04a36aa282fffc05e2193f14b2b
+CONVERT pending request invalidated
+CONVERT PASS

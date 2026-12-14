@@ -42,7 +42,6 @@ public class PlacementBlockAccessor {
         this.minPos = p1 != null ? p1 : origin;
         this.maxPos = p2 != null ? p2 : origin;
 
-        var areaSizes = schematic.getAreaSizes();
         for (SubRegionPlacement subPlacement : placement.getAllSubRegionsPlacements()) {
             if (!subPlacement.isEnabled()) continue;
             String name = subPlacement.getName();
@@ -68,13 +67,36 @@ public class PlacementBlockAccessor {
                z >= minPos.getZ() && z <= maxPos.getZ();
     }
 
+    /** Per worker, preserve overlap order and the one-block border sampled by model culling. */
+    public final class SectionReader {
+        private final List<RegionEntry> candidates = new ArrayList<>();
+        private final BlockPos.MutableBlockPos local = new BlockPos.MutableBlockPos();
+
+        public void select(int x, int y, int z) {
+            candidates.clear();
+            for (var entry : regions) {
+                var a = entry.transform.regionMinWorld;
+                var b = entry.transform.regionMaxWorld;
+                if (b.getX() >= x && a.getX() < x + 18 && b.getY() >= y && a.getY() < y + 18
+                        && b.getZ() >= z && a.getZ() < z + 18) candidates.add(entry);
+            }
+        }
+
+        public BlockState get(int x, int y, int z) {
+            return lookup(x, y, z, candidates, local);
+        }
+    }
+
     public BlockState getBlockStateAt(int x, int y, int z) {
+        return lookup(x, y, z, regions, new BlockPos.MutableBlockPos());
+    }
+
+    private BlockState lookup(int x, int y, int z, List<RegionEntry> candidates, BlockPos.MutableBlockPos localPos) {
         if (!isInBoundingBox(x, y, z)) {
             return Blocks.AIR.defaultBlockState();
         }
 
-        BlockPos.MutableBlockPos localPos = new BlockPos.MutableBlockPos();
-        for (RegionEntry entry : regions) {
+        for (RegionEntry entry : candidates) {
             if (entry.transform.worldToLocal(x, y, z, localPos)) {
                 BlockState state = entry.container.get(localPos.getX(), localPos.getY(), localPos.getZ());
                 if (state.isAir() || state.getBlock() == Blocks.STRUCTURE_VOID) {

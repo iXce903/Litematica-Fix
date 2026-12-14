@@ -10,18 +10,38 @@ sourceSets.main.java.srcDir(game == '26.1.2' ? 'legacy' : 'modern')
 dependencies {
     minecraft "com.mojang:minecraft:${game}"
     implementation 'net.fabricmc:fabric-loader:0.20.1'
-    implementation files(new File(deps, "litematica-fabric-${game}-${target.litematica}.jar"),
+    def lite = providers.gradleProperty('testLitematica').orElse(target.litematica).get()
+    def mali = providers.gradleProperty('testMalilib').orElse(target.malilib).get()
+    compileOnly files(new File(deps, "litematica-fabric-${game}-${target.litematica}.jar"),
             new File(deps, "malilib-fabric-${game}-${target.malilib}.jar"))
+    runtimeOnly files(new File(deps, "litematica-fabric-${game}-${lite}.jar"),
+            new File(deps, "malilib-fabric-${game}-${mali}.jar"))
     runtimeOnly "net.fabricmc.fabric-api:fabric-api:${target.fabricApi}"
-    runtimeOnly files(providers.gradleProperty('probeJar').getOrElse("../../dist/litematica-fix-0.3.0+mc${game}.jar"))
+    runtimeOnly files(providers.gradleProperty('probeJar').getOrElse("../../dist/litematica-fix-0.7.0+mc${game}.jar"))
     if (shaders.isPresent()) runtimeOnly fileTree(shaders.get()) { include '*.jar' }
 }
 loom.runs.client {
     runDir instance.absolutePath
-    if (project.hasProperty('bench')) {
+    if (project.hasProperty('configAfterRender')) vmArg "-DconfigAfterRender=true"
+    if (project.hasProperty('suite')) vmArg "-Dsuite=true"
+    if (project.hasProperty('conversionFixture')) {
+        vmArg "-DconversionFixture=" + file(project.property('conversionFixture')).absolutePath
+        vmArg "-DconversionBase=" + project.hasProperty('conversionBase')
+        vmArg "-Xmx4G"
+    }
+    if (project.hasProperty('configChecks')) {
+        vmArg "-DconfigChecks=true"
+        vmArg "-DmanualConfig=" + project.hasProperty('manualConfig')
+        vmArg "-DoldShortcut=" + project.hasProperty('oldShortcut')
+    }
+    if (project.hasProperty('bench') || project.hasProperty('loadChecks')) {
+        if (project.hasProperty("dimensionRounds")) vmArg "-DdimensionRounds=" + project.property("dimensionRounds")
+        vmArg "-DlegacyLoad=" + project.hasProperty("legacyLoad")
+        vmArg "-DrepeatLoad=" + project.hasProperty("repeatLoad")
+        vmArg "-DloadChecks=" + project.hasProperty('loadChecks')
         vmArg "-Dgrid=" + file('../fixtures/grid-256.litematic').absolutePath
         vmArg "-Xmx4G"
-        vmArg "-Dprofiles=" + !project.hasProperty("probeJar")
+        vmArg "-Dprofiles=" + (project.hasProperty("profiles") || !project.hasProperty("probeJar"))
     }
     vmArg "-Darmor.fixture=${armor.absolutePath}"
     vmArg "-Dmove.fixture=" + file('../fixtures/move-32.litematic').absolutePath
@@ -29,9 +49,10 @@ loom.runs.client {
 }
 tasks.named('runClient', JavaExec) {
     doFirst {
-        if (!project.hasProperty("bench") && (!project.hasProperty("armorFixture") || !armor.isFile())) throw new GradleException("Missing armor fixture: $armor")
+        if (!project.hasProperty("conversionFixture") && !project.hasProperty("bench") && !project.hasProperty("configChecks") && !project.hasProperty("loadChecks") && (!project.hasProperty("armorFixture") || !armor.isFile())) throw new GradleException("Missing armor fixture: $armor")
         instance.mkdirs()
         def options = new File(instance, 'options.txt')
-        if (!options.exists()) options.text = 'onboardAccessibility:false\npauseOnLostFocus:false\nrenderDistance:10\nsimulationDistance:5\ninactivityFpsLimit:"minimized"\nenableVsync:false\nmaxFps:260\n'
+        if (!options.exists()) options.text = 'onboardAccessibility:false\npauseOnLostFocus:false\nrenderDistance:10\nsimulationDistance:5\ninactivityFpsLimit:"minimized"\nenableVsync:false\nmaxFps:260\n' +
+                (project.hasProperty('configChecks') ? 'tutorialStep:none\n' : '')
     }
 }

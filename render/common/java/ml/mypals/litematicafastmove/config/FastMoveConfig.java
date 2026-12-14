@@ -96,6 +96,14 @@ public class FastMoveConfig {
         VERIFIER_THREADS.setValueChangeCallback(config -> AsyncSchematicVerifier.applyThreadCount());
     }
 
+    public static boolean ignoreCropAge() {
+        try {
+            return fi.dy.masa.litematica.config.Configs.Visuals.IGNORE_CROP_AGE.getBooleanValue();
+        } catch (NoSuchFieldError olderLitematica) {
+            return false;
+        }
+    }
+
     public static boolean isFastMoveEnabled() {
         return ENABLE_FAST_MOVE.getBooleanValue();
     }

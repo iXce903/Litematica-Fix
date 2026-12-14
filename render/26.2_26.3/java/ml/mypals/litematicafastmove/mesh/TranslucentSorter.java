@@ -53,13 +53,15 @@ public class TranslucentSorter {
         sort.pending = true;
         int size = layer.indexCount() * layer.indexType().bytes;
         SORTER.submit(() -> {
-            ByteBuffer indices = MemoryUtil.memAlloc(size);
+            ByteBuffer indices = null;
             try {
+                indices = MemoryUtil.memAlloc(size);
                 sort.state.writeSortedIndexBuffer(indices, VertexSorting.byDistance((float) rx, (float) ry, (float) rz));
                 indices.position(0).limit(size);
                 RESORTED.add(new Resorted(layer, indices, rx, ry, rz));
             } catch (Throwable e) {
-                MemoryUtil.memFree(indices);
+                if (indices != null) MemoryUtil.memFree(indices);
+                RESORTED.add(new Resorted(layer, null, rx, ry, rz));
                 LitematicaFastMove.LOGGER.debug("Failed to resort translucent section", e);
             }
         });
@@ -69,14 +71,16 @@ public class TranslucentSorter {
         Resorted resorted;
         while ((resorted = RESORTED.poll()) != null) {
             PlacementMesh.GpuLayer layer = resorted.layer();
-            if (layer.indexBuffer() != null && !layer.indexBuffer().isClosed()) {
+            try {
+                if (resorted.indices() == null || layer.indexBuffer() == null || layer.indexBuffer().isClosed()) continue;
                 RenderSystem.getDevice().createCommandEncoder().writeToBuffer(layer.indexBuffer().slice(), resorted.indices());
+                layer.sort().lastX = resorted.x();
+                layer.sort().lastY = resorted.y();
+                layer.sort().lastZ = resorted.z();
+            } finally {
+                if (resorted.indices() != null) MemoryUtil.memFree(resorted.indices());
+                layer.sort().pending = false;
             }
-            MemoryUtil.memFree(resorted.indices());
-            layer.sort().lastX = resorted.x();
-            layer.sort().lastY = resorted.y();
-            layer.sort().lastZ = resorted.z();
-            layer.sort().pending = false;
         }
     }
 }

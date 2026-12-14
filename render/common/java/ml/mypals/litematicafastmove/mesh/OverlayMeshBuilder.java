@@ -54,7 +54,7 @@ final class OverlayMeshBuilder {
                                                   Configs.Visuals.RENDER_TRANSLUCENT_INNER_SIDES.getBooleanValue();
     private final boolean overlayCulling = Configs.Visuals.ENABLE_SCHEMATIC_OVERLAY_CULLING.getBooleanValue();
     private final boolean ignoreClientFluids = Configs.Visuals.IGNORE_EXISTING_FLUIDS.getBooleanValue();
-    private final boolean ignoreCropAge = Configs.Visuals.IGNORE_CROP_AGE.getBooleanValue();
+    private final boolean ignoreCropAge = ml.mypals.litematicafastmove.config.FastMoveConfig.ignoreCropAge();
     private final boolean differentBlocks = Configs.Generic.ENABLE_DIFFERENT_BLOCKS.getBooleanValue();
     private final IgnoreBlockRegistry ignoreBlockRegistry = new IgnoreBlockRegistry();
 
@@ -171,6 +171,7 @@ final class OverlayMeshBuilder {
                     }
                 }
             } else {
+                flushOutlines();
                 this.renderReducedEdges(pos, adjTypes, baseColor, lineWidth, lines);
             }
         } else if (missing && this.modelOutline) {
@@ -185,6 +186,7 @@ final class OverlayMeshBuilder {
         }
 
         if (useDefault) {
+            flushOutlines();
             for (Direction.Axis axis : PositionUtils.AXES_ALL) {
                 for (int corner = 0; corner < 4; corner++) {
                     drawEdge(axis, corner, color, lineWidth, lines);
@@ -198,9 +200,14 @@ final class OverlayMeshBuilder {
 
     private void drawModel(List<BlockStateModelPart> parts, BlockState state, Color4f color, float width, BufferBuilder lines) {
         if (FAKE_LINES && color.a == 1f && parts.size() == 1 && isUnitCube(parts.getFirst())) {
-            drawCube(lines, color, width);
+            if (pending != null && (pending.r != color.r || pending.g != color.g || pending.b != color.b
+                    || pendingWidth != width)) flushOutlines();
+            pending = color;
+            pendingWidth = width;
+            cubes.cube(relPos.getX(), relPos.getY(), relPos.getZ());
             return;
         }
+        flushOutlines();
         if (FAKE_LINES) RenderUtils.drawDebugBlockModelFakeOutlinesBatched(parts, state, relPos, color, 0, width, lines);
         else RenderUtils.drawDebugBlockModelOutlinesBatched(parts, state, relPos, color, 0, width, lines);
     }
@@ -232,18 +239,21 @@ final class OverlayMeshBuilder {
         return (int)x | ((int)y << 1) | ((int)z << 2);
     }
 
-    private void drawCube(BufferBuilder lines, Color4f color, float width) {
-        for (int axis = 1; axis <= 4; axis <<= 1) {
-            int dx = axis & 1, dy = (axis >> 1) & 1, dz = axis >> 2;
-            for (int start = 0; start < 8; start++) {
-                if ((start & axis) != 0) continue;
-                int x = relPos.getX() + (start & 1);
-                int y = relPos.getY() + ((start >> 1) & 1);
-                int z = relPos.getZ() + (start >> 2);
-                lines.addVertex(x, y, z).setColor(color.r, color.g, color.b, 1f).setNormal(dx, dy, dz).setLineWidth(width);
-                lines.addVertex(x + dx, y + dy, z + dz).setColor(color.r, color.g, color.b, 1f).setNormal(dx, dy, dz).setLineWidth(width);
-            }
-        }
+    private final CubeOutlineBatch cubes = new CubeOutlineBatch();
+    private Color4f pending;
+    private float pendingWidth;
+
+    // Keep draw order across changes in style, non-cube geometry and section boundaries.
+    void flushOutlines() {
+        if (pending == null) return;
+        BufferBuilder lines = buffers.apply(OUTLINE);
+        Color4f c = pending;
+        cubes.drain((x, y, z, dx, dy, dz, length) -> {
+            lines.addVertex(x, y, z).setColor(c.r, c.g, c.b, 1f).setNormal(dx, dy, dz).setLineWidth(pendingWidth);
+            lines.addVertex(x + dx * length, y + dy * length, z + dz * length)
+                    .setColor(c.r, c.g, c.b, 1f).setNormal(dx, dy, dz).setLineWidth(pendingWidth);
+        });
+        pending = null;
     }
 
     private void drawEdge(Direction.Axis axis, int corner, Color4f color, float width, BufferBuilder lines) {

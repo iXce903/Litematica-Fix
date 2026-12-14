@@ -26,19 +26,29 @@ abstract class ServuxPasteStorageMixin implements ServuxPasteCapability {
     @Unique private ClientPacketListener litematicaFix$confirmedConnection;
     @Unique private ClientPacketListener litematicaFix$requestedConnection;
 
+    @Unique private int litematicaFix$attempts;
+    @Unique private long litematicaFix$retryAt;
+
     @Inject(method = "onClientTick", at = @At("RETURN"))
     private void litematicaFix$negotiatePasteOnly(Minecraft client, CallbackInfo callback) {
         if (!LitematicaFix.wantsPasteOnly()) {
             return;
         }
         var connection = client.getConnection();
-        if (connection == this.litematicaFix$confirmedConnection || connection == this.litematicaFix$requestedConnection) {
+        if (connection == this.litematicaFix$confirmedConnection) return;
+        long now = System.nanoTime();
+        boolean first = connection != this.litematicaFix$requestedConnection;
+        if (first) {
+            this.litematicaFix$requestedConnection = connection;
+            this.litematicaFix$attempts = 0;
+        } else if (this.litematicaFix$attempts < 0 || this.litematicaFix$attempts >= 3 || now - this.litematicaFix$retryAt < 0) {
             return;
         }
 
-        this.litematicaFix$requestedConnection = connection;
+        // Only repeat the metadata handshake. Never repeat a paste request.
+        this.litematicaFix$retryAt = now + (2_000_000_000L << this.litematicaFix$attempts++);
         var handler = ServuxLitematicaHandler.getInstance();
-        handler.registerPlayReceiver(ServuxLitematicaPacket.Payload.ID, handler::receivePlayPayload);
+        if (first) handler.registerPlayReceiver(ServuxLitematicaPacket.Payload.ID, handler::receivePlayPayload);
         var metadata = new CompoundData();
         metadata.putInt("version", ServuxLitematicaPacket.PROTOCOL_VERSION);
         handler.encodeClientData(ServuxLitematicaPacket.MetadataRequest(metadata));
@@ -47,9 +57,15 @@ abstract class ServuxPasteStorageMixin implements ServuxPasteCapability {
     @Inject(method = "receiveServuxMetadata", at = @At("HEAD"), cancellable = true)
     private void litematicaFix$acceptPasteMetadata(CompoundData metadata, CallbackInfoReturnable<Boolean> callback) {
         var connection = Minecraft.getInstance().getConnection();
-        if (LitematicaFix.wantsPasteOnly() && this.litematicaFix$requestedConnection == connection
-                && metadata.getIntOrDefault("version", -1) == ServuxLitematicaPacket.PROTOCOL_VERSION
-                && metadata.getStringOrDefault("servux", "").startsWith("servux-" + Reference.MOD_TYPE + "-")) {
+        if (LitematicaFix.wantsPasteOnly() && this.litematicaFix$requestedConnection == connection) {
+            if (this.litematicaFix$attempts < 0 || metadata.getIntOrDefault("version", -1) != ServuxLitematicaPacket.PROTOCOL_VERSION
+                    || !metadata.getStringOrDefault("servux", "").startsWith("servux-" + Reference.MOD_TYPE + "-")) {
+                this.litematicaFix$attempts = -1;
+                this.litematicaFix$confirmedConnection = null;
+                callback.setReturnValue(false);
+                return;
+            }
+            this.litematicaFix$attempts = 0;
             this.litematicaFix$confirmedConnection = connection;
             callback.setReturnValue(true);
         }

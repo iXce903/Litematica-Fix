@@ -55,7 +55,8 @@ public class TranslucentSorter {
         int size = layer.indexCount() * layer.indexType().bytes;
         SORTER.submit(() -> {
             ByteBuffer indices = null;
-            try (ByteBufferBuilder allocator = new ByteBufferBuilder(Math.max(size, 4))) {
+            try {
+                try (ByteBufferBuilder allocator = new ByteBufferBuilder(Math.max(size, 4))) {
                 try (ByteBufferBuilder.Result sorted = sort.state.buildSortedIndexBuffer(allocator,
                         VertexSorting.byDistance((float) rx, (float) ry, (float) rz))) {
                     ByteBuffer source = sorted.byteBuffer();
@@ -63,9 +64,11 @@ public class TranslucentSorter {
                     indices.put(source.duplicate());
                     indices.flip();
                 }
+                }
                 RESORTED.add(new Resorted(layer, indices, rx, ry, rz));
             } catch (Throwable e) {
                 if (indices != null) MemoryUtil.memFree(indices);
+                RESORTED.add(new Resorted(layer, null, rx, ry, rz));
                 LitematicaFastMove.LOGGER.debug("Failed to resort translucent section", e);
             }
         });
@@ -75,14 +78,16 @@ public class TranslucentSorter {
         Resorted resorted;
         while ((resorted = RESORTED.poll()) != null) {
             PlacementMesh.GpuLayer layer = resorted.layer();
-            if (layer.indexBuffer() != null && !layer.indexBuffer().isClosed()) {
+            try {
+                if (resorted.indices() == null || layer.indexBuffer() == null || layer.indexBuffer().isClosed()) continue;
                 RenderSystem.getDevice().createCommandEncoder().writeToBuffer(layer.indexBuffer().slice(), resorted.indices());
+                layer.sort().lastX = resorted.x();
+                layer.sort().lastY = resorted.y();
+                layer.sort().lastZ = resorted.z();
+            } finally {
+                if (resorted.indices() != null) MemoryUtil.memFree(resorted.indices());
+                layer.sort().pending = false;
             }
-            MemoryUtil.memFree(resorted.indices());
-            layer.sort().lastX = resorted.x();
-            layer.sort().lastY = resorted.y();
-            layer.sort().lastZ = resorted.z();
-            layer.sort().pending = false;
         }
     }
 }

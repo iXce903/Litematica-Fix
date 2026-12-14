@@ -24,7 +24,7 @@ public class LitematicaFastMoveClient implements ClientModInitializer {
 
             PlacementMeshManager.processDirty();
 
-            if (++ticks % 10 == 0) {
+            if (++ticks % 5 == 0) {
                 PlacementMeshManager.tick();
             }
         });

@@ -1,8 +1,15 @@
 package ml.mypals.litematicafastmove.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Share;
+import com.llamalad7.mixinextras.sugar.ref.LocalRef;
+import fi.dy.masa.litematica.data.DataManager;
 import fi.dy.masa.litematica.schematic.LitematicaSchematic;
 import fi.dy.masa.litematica.schematic.placement.SchematicPlacement;
 import fi.dy.masa.litematica.schematic.placement.SchematicPlacementManager;
+import fi.dy.masa.litematica.world.SchematicWorldHandler;
 import ml.mypals.litematicafastmove.access.PlacementAccessorRegistry;
 import ml.mypals.litematicafastmove.config.FastMoveConfig;
 import ml.mypals.litematicafastmove.mesh.PlacementMeshManager;
@@ -10,6 +17,8 @@ import ml.mypals.litematicafastmove.sync.IFastMoveManager;
 import ml.mypals.litematicafastmove.sync.MoveInterpolator;
 import ml.mypals.litematicafastmove.sync.PendingMoveTracker;
 import ml.mypals.litematicafastmove.sync.PlacementSnapshot;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.level.ChunkPos;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -31,6 +40,42 @@ public abstract class MixinSchematicPlacementManagerI implements IFastMoveManage
     @Shadow abstract void onPostPlacementChange(SchematicPlacement placement);
 
     @Shadow public abstract void markChunkForRebuild(int cx, int cz);
+
+    @Shadow protected abstract boolean canHandleChunk(ClientLevel level, int cx, int cz);
+
+    @ModifyExpressionValue(method = "addTouchedChunksFor", at = @At(value = "INVOKE",
+            target = "Lfi/dy/masa/litematica/schematic/placement/SchematicPlacement;getTouchedChunks(Lfi/dy/masa/litematica/schematic/placement/SubRegionPlacement$RequiredEnabled;)Ljava/util/Set;"))
+    private Set<ChunkPos> litematicafastmove$rememberTouched(Set<ChunkPos> chunks,
+            @Share("initialChunks") LocalRef<Set<ChunkPos>> initial) {
+        initial.set(chunks);
+        return chunks;
+    }
+
+    // Leave the full upstream index intact. Its onClientChunkLoad will enqueue the
+    // rebuild when the player approaches. Never suppress an edit or explicit refresh.
+    @WrapOperation(method = "addTouchedChunksFor", at = @At(value = "INVOKE",
+            target = "Lfi/dy/masa/litematica/schematic/placement/SchematicPlacementManager;markChunksForRebuild(Lfi/dy/masa/litematica/schematic/placement/SchematicPlacement;)V"))
+    private void litematicafastmove$initialRebuild(SchematicPlacementManager manager, SchematicPlacement placement,
+            Operation<Void> original, @Share("initialChunks") LocalRef<Set<ChunkPos>> initial) {
+        var client = Minecraft.getInstance();
+        if (FastMoveConfig.isFastMoveEnabled() && placement.isEnabled() && client.isSameThread()
+                && client.level != null && manager == DataManager.getSchematicPlacementManager()) {
+            var world = SchematicWorldHandler.getSchematicWorld();
+            if (world != null) {
+                // Same two conditions as PlacementManagerTaskRebuild. canHandleChunk
+                // includes LOAD_ENTIRE_SCHEMATICS. Keep the normal path even for partial overlap.
+                for (ChunkPos pos : initial.get()) {
+                    if (canHandleChunk(client.level, pos.x(), pos.z())
+                            || world.getChunkSource().hasChunk(pos.x(), pos.z())) {
+                        original.call(manager, placement);
+                        return;
+                    }
+                }
+                return;
+            }
+        }
+        original.call(manager, placement);
+    }
 
     @Unique private PlacementSnapshot litematicafastmove$preChange;
     @Unique private boolean litematicafastmove$committing;
@@ -62,7 +107,7 @@ public abstract class MixinSchematicPlacementManagerI implements IFastMoveManage
         // 纯平移的大型投影：独立网格只需改变换 (见 PlacementMeshManager)，什么都不用重建；
         // WorldSchematic 的重写推迟到停止移动后一次性提交。
         // 首次加载 (addSchematicPlacement) 不经过这里，开关/旋转/镜像/子区域编辑都走原版路径并重建独立网格。
-        if (FastMoveConfig.isFastMoveEnabled() && pureTranslation && FastMoveConfig.shouldDeferCommit(placement)) {
+        if (pureTranslation && FastMoveConfig.shouldDeferCommit(placement) && PlacementMeshManager.isDetached(placement)) {
             // chunksPreChange 此刻 = 移动前占据的区块，即 WorldSchematic 中数据实际所在的区块
             PendingMoveTracker.onMoved(placement, pre.origin(), new HashSet<>(this.chunksPreChange));
             ci.cancel();
@@ -93,7 +138,7 @@ public abstract class MixinSchematicPlacementManagerI implements IFastMoveManage
             // 先让区块索引回到当前原点，原版的移除逻辑才能卸载正确的区块
             this.litematicafastmove$commit(placement);
             PlacementAccessorRegistry.invalidate(placement);
-            PlacementMeshManager.dispose(placement);
+            PlacementMeshManager.remove(placement);
         }
     }
 

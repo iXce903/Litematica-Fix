@@ -1,0 +1,294 @@
+83668bcb2f5518382b42c32abcf47f8fa04640ea0015de32050aba343cfecd2b  litematica-fix-0.6.0+mc26.1.2.jar
+DIM sample=0 grid=1 total=345.66 command=1.99 delivery=6.35 handler=65.39 load=30.69 read=4.25 create=5.77 add=1.88 packets=7.52 terrain=260.99 close=3.41 gc=0 meshes=0 queued=0 section=-1.00
+DIM sample=1 grid=0 total=153.08 command=1.87 delivery=2.96 handler=36.06 load=5.82 read=0.00 create=0.00 add=0.00 packets=5.97 terrain=103.29 close=2.93 gc=0 meshes=0 queued=0 section=-1.00
+DIM sample=2 grid=1 total=155.70 command=1.36 delivery=1.50 handler=46.29 load=18.68 read=4.07 create=5.15 add=1.28 packets=5.55 terrain=98.46 close=2.54 gc=0 meshes=0 queued=0 section=-1.00
+DIM sample=3 grid=0 total=159.08 command=0.98 delivery=1.33 handler=25.91 load=3.69 read=0.00 create=0.00 add=0.00 packets=5.23 terrain=123.65 close=1.99 gc=27 meshes=0 queued=0 section=-1.00
+DIM sample=4 grid=1 total=159.06 command=0.75 delivery=0.98 handler=66.32 load=44.80 read=30.06 create=31.61 add=1.32 packets=4.18 terrain=84.13 close=2.71 gc=26 meshes=0 queued=0 section=-1.00
+DIM sample=5 grid=0 total=249.68 command=1.07 delivery=2.18 handler=30.58 load=5.16 read=0.00 create=0.00 add=0.00 packets=3.12 terrain=209.02 close=3.71 gc=31 meshes=0 queued=0 section=-1.00
+DIM sample=6 grid=1 total=149.39 command=1.59 delivery=2.32 handler=49.19 load=21.31 read=4.05 create=5.09 add=1.14 packets=3.01 terrain=90.96 close=2.32 gc=0 meshes=0 queued=0 section=-1.00
+DIM sample=7 grid=0 total=152.32 command=1.50 delivery=1.30 handler=24.36 load=3.69 read=0.00 create=0.00 add=0.00 packets=2.29 terrain=119.73 close=3.14 gc=0 meshes=0 queued=0 section=-1.00
+DIM sample=8 grid=1 total=152.06 command=0.71 delivery=1.79 handler=36.96 load=16.32 read=2.72 create=3.26 add=0.67 packets=1.87 terrain=108.48 close=2.24 gc=23 meshes=0 queued=0 section=-1.00
+DIM sample=9 grid=0 total=152.00 command=1.06 delivery=1.14 handler=20.36 load=3.77 read=0.00 create=0.00 add=0.00 packets=2.87 terrain=124.26 close=2.31 gc=0 meshes=0 queued=0 section=-1.00
+DIM sample=10 grid=1 total=155.41 command=0.67 delivery=1.06 handler=39.55 load=17.58 read=2.94 create=3.72 add=0.70 packets=1.82 terrain=110.13 close=2.17 gc=0 meshes=0 queued=0 section=-1.00
+DIM PASS
+LOAD_PROBE remote phase=0 active=0
+LOAD_PROBE remote phase=4 active=0
+LOAD_PROBE approach active=1536 visible=824
+LOAD_PROBE first_visible_ms=275.855 active=136 visible=34
+LOAD_PROBE ready_ms=2089.8751 active=1536
+LOAD_PROBE first_visible_ms=212.2531 active=104 visible=23
+LOAD_PROBE ready_ms=987.7206 active=1536
+LOAD_PROBE first_visible_ms=153.4438 active=72 visible=16
+LOAD_PROBE ready_ms=746.6393 active=1536
+LOAD_PROBE first_visible_ms=161.9305 active=104 visible=23
+LOAD_PROBE ready_ms=895.154 active=1536
+LOAD_PROBE first_visible_ms=196.3556 active=136 visible=34
+LOAD_PROBE ready_ms=741.1189 active=1536
+9c2d936bbf40714fdc3ae31f156ef3272e349bac53bf0c684aaf75a29f67c56d  litematica-fix-0.7.0+mc26.1.2.jar
+DIM sample=0 grid=1 total=345.99 command=1.33 delivery=2.14 handler=57.08 load=27.30 read=4.25 create=5.53 add=2.67 packets=7.88 terrain=274.22 close=3.33 gc=0 meshes=0 queued=0 section=-1.00
+DIM sample=1 grid=0 total=201.55 command=1.20 delivery=1.56 handler=38.97 load=5.34 read=0.00 create=0.00 add=0.00 packets=6.14 terrain=151.10 close=2.58 gc=31 meshes=0 queued=0 section=-1.00
+DIM sample=2 grid=1 total=149.96 command=1.33 delivery=1.40 handler=44.87 load=20.15 read=4.09 create=5.39 add=1.50 packets=4.07 terrain=94.90 close=3.40 gc=0 meshes=0 queued=0 section=-1.00
+DIM sample=3 grid=0 total=201.19 command=1.58 delivery=2.33 handler=31.50 load=5.62 read=0.00 create=0.00 add=0.00 packets=4.55 terrain=158.11 close=3.12 gc=25 meshes=0 queued=0 section=-1.00
+DIM sample=4 grid=1 total=185.24 command=1.18 delivery=1.74 handler=46.44 load=20.50 read=3.92 create=5.09 add=1.47 packets=3.50 terrain=130.18 close=2.21 gc=31 meshes=0 queued=0 section=-1.00
+DIM sample=5 grid=0 total=202.54 command=0.79 delivery=0.93 handler=29.11 load=5.93 read=0.00 create=0.00 add=0.00 packets=3.00 terrain=166.26 close=2.45 gc=36 meshes=0 queued=0 section=-1.00
+DIM sample=6 grid=1 total=201.99 command=0.98 delivery=1.18 handler=40.24 load=19.50 read=3.49 create=4.44 add=1.23 packets=2.44 terrain=154.58 close=2.56 gc=30 meshes=0 queued=0 section=-1.00
+DIM sample=7 grid=0 total=211.38 command=1.18 delivery=1.20 handler=26.12 load=4.70 read=0.00 create=0.00 add=0.00 packets=3.27 terrain=177.16 close=2.44 gc=40 meshes=0 queued=0 section=-1.00
+DIM sample=8 grid=1 total=150.42 command=1.03 delivery=1.44 handler=36.39 load=16.74 read=3.46 create=5.09 add=0.91 packets=2.76 terrain=106.21 close=2.59 gc=0 meshes=0 queued=0 section=-1.00
+DIM sample=9 grid=0 total=202.44 command=0.75 delivery=0.83 handler=18.78 load=3.58 read=0.00 create=0.00 add=0.00 packets=1.44 terrain=178.39 close=2.24 gc=32 meshes=0 queued=0 section=-1.00
+DIM sample=10 grid=1 total=155.63 command=0.98 delivery=1.42 handler=51.57 load=32.18 read=18.43 create=19.80 add=1.42 packets=3.68 terrain=95.70 close=2.28 gc=15 meshes=0 queued=0 section=-1.00
+DIM PASS
+LOAD_PROBE remote phase=0 active=0
+LOAD_PROBE remote phase=4 active=0
+LOAD_PROBE approach active=1218 visible=824
+LOAD_PROBE first_visible_ms=188.8514 active=104 visible=23
+LOAD_PROBE ready_ms=1337.3226 active=1218
+LOAD_PROBE first_visible_ms=109.6097 active=72 visible=16
+LOAD_PROBE ready_ms=797.7641 active=1218
+LOAD_PROBE first_visible_ms=150.6746 active=72 visible=15
+LOAD_PROBE ready_ms=602.6861 active=1218
+LOAD_PROBE first_visible_ms=148.944 active=168 visible=43
+LOAD_PROBE ready_ms=549.5291 active=1218
+LOAD_PROBE first_visible_ms=155.448 active=232 visible=61
+LOAD_PROBE ready_ms=602.3882 active=1218
+LOAD_PROBE atomic replacement passed
+LOAD_PROBE eviction and move back passed
+LOAD_PROBE file return passed
+LOAD_PROBE loadEntireSchematics remote gold block passed
+LOAD_PROBE split regions 10000 blocks apart passed
+CONVERT raw=2e3e39186b5054dc643d6945e2f169ec485a73d9cfc9714aedaf8b993a1dbd1b
+CONVERT round=0 button_ms=3.1 total_ms=2352.5 max_gap_ms=51.0 samples=579 heap_mib=1538 tiles=28954 entities=206 sha=96273a9979293ab2cc13770aa849b7fa685721a36f366049c68bee3d0a09bb25
+CONVERT palette=e0eef7a7c4e291c109e5e38cd4eb2ef85983e04a36aa282fffc05e2193f14b2b
+CONVERT raw=2e3e39186b5054dc643d6945e2f169ec485a73d9cfc9714aedaf8b993a1dbd1b
+CONVERT round=1 button_ms=0.5 total_ms=250.2 max_gap_ms=30.2 samples=75 heap_mib=1387 tiles=28954 entities=206 sha=96273a9979293ab2cc13770aa849b7fa685721a36f366049c68bee3d0a09bb25
+CONVERT palette=e0eef7a7c4e291c109e5e38cd4eb2ef85983e04a36aa282fffc05e2193f14b2b
+CONVERT raw=2e3e39186b5054dc643d6945e2f169ec485a73d9cfc9714aedaf8b993a1dbd1b
+CONVERT round=0 button_ms=0.5 total_ms=1351.6 max_gap_ms=43.5 samples=333 heap_mib=1613 tiles=28954 entities=206 sha=96273a9979293ab2cc13770aa849b7fa685721a36f366049c68bee3d0a09bb25
+CONVERT palette=e0eef7a7c4e291c109e5e38cd4eb2ef85983e04a36aa282fffc05e2193f14b2b
+CONVERT raw=2e3e39186b5054dc643d6945e2f169ec485a73d9cfc9714aedaf8b993a1dbd1b
+CONVERT round=1 button_ms=0.9 total_ms=250.6 max_gap_ms=48.4 samples=74 heap_mib=1832 tiles=28954 entities=206 sha=96273a9979293ab2cc13770aa849b7fa685721a36f366049c68bee3d0a09bb25
+CONVERT palette=e0eef7a7c4e291c109e5e38cd4eb2ef85983e04a36aa282fffc05e2193f14b2b
+CONVERT raw=2e3e39186b5054dc643d6945e2f169ec485a73d9cfc9714aedaf8b993a1dbd1b
+CONVERT round=0 button_ms=0.4 total_ms=1219.3 max_gap_ms=40.4 samples=333 heap_mib=1839 tiles=28954 entities=206 sha=96273a9979293ab2cc13770aa849b7fa685721a36f366049c68bee3d0a09bb25
+CONVERT palette=e0eef7a7c4e291c109e5e38cd4eb2ef85983e04a36aa282fffc05e2193f14b2b
+CONVERT raw=2e3e39186b5054dc643d6945e2f169ec485a73d9cfc9714aedaf8b993a1dbd1b
+CONVERT round=1 button_ms=0.5 total_ms=250.8 max_gap_ms=35.5 samples=73 heap_mib=1843 tiles=28954 entities=206 sha=96273a9979293ab2cc13770aa849b7fa685721a36f366049c68bee3d0a09bb25
+CONVERT palette=e0eef7a7c4e291c109e5e38cd4eb2ef85983e04a36aa282fffc05e2193f14b2b
+CONVERT raw=2e3e39186b5054dc643d6945e2f169ec485a73d9cfc9714aedaf8b993a1dbd1b
+CONVERT round=0 button_ms=0.8 total_ms=1207.6 max_gap_ms=47.7 samples=310 heap_mib=1876 tiles=28954 entities=206 sha=96273a9979293ab2cc13770aa849b7fa685721a36f366049c68bee3d0a09bb25
+CONVERT palette=e0eef7a7c4e291c109e5e38cd4eb2ef85983e04a36aa282fffc05e2193f14b2b
+CONVERT raw=2e3e39186b5054dc643d6945e2f169ec485a73d9cfc9714aedaf8b993a1dbd1b
+CONVERT round=1 button_ms=0.6 total_ms=201.7 max_gap_ms=15.9 samples=67 heap_mib=1401 tiles=28954 entities=206 sha=96273a9979293ab2cc13770aa849b7fa685721a36f366049c68bee3d0a09bb25
+CONVERT palette=e0eef7a7c4e291c109e5e38cd4eb2ef85983e04a36aa282fffc05e2193f14b2b
+CONVERT raw=2e3e39186b5054dc643d6945e2f169ec485a73d9cfc9714aedaf8b993a1dbd1b
+CONVERT round=0 button_ms=0.4 total_ms=906.0 max_gap_ms=47.4 samples=259 heap_mib=1899 tiles=28954 entities=206 sha=96273a9979293ab2cc13770aa849b7fa685721a36f366049c68bee3d0a09bb25
+CONVERT palette=e0eef7a7c4e291c109e5e38cd4eb2ef85983e04a36aa282fffc05e2193f14b2b
+CONVERT raw=2e3e39186b5054dc643d6945e2f169ec485a73d9cfc9714aedaf8b993a1dbd1b
+CONVERT round=1 button_ms=1.0 total_ms=151.2 max_gap_ms=14.2 samples=81 heap_mib=1524 tiles=28954 entities=206 sha=96273a9979293ab2cc13770aa849b7fa685721a36f366049c68bee3d0a09bb25
+CONVERT palette=e0eef7a7c4e291c109e5e38cd4eb2ef85983e04a36aa282fffc05e2193f14b2b
+CONVERT raw=2e3e39186b5054dc643d6945e2f169ec485a73d9cfc9714aedaf8b993a1dbd1b
+CONVERT round=2 button_ms=116.3 total_ms=119.2 max_gap_ms=118.0 samples=2 heap_mib=2092 tiles=28954 entities=206 sha=96273a9979293ab2cc13770aa849b7fa685721a36f366049c68bee3d0a09bb25
+CONVERT palette=e0eef7a7c4e291c109e5e38cd4eb2ef85983e04a36aa282fffc05e2193f14b2b
+CONVERT duplicate click, closed screen, auto placement and dimension restore passed
+CONVERT raw=2e3e39186b5054dc643d6945e2f169ec485a73d9cfc9714aedaf8b993a1dbd1b
+CONVERT restore sha=96273a9979293ab2cc13770aa849b7fa685721a36f366049c68bee3d0a09bb25
+CONVERT palette=e0eef7a7c4e291c109e5e38cd4eb2ef85983e04a36aa282fffc05e2193f14b2b
+CONVERT pending request invalidated
+CONVERT malformed input rejected
+CONVERT PASS
+
+1e96f2b18ab8f75704a6e818d6d24155f2db35ae1f46d641caee08bfc4a6d88f  litematica-fix-0.6.0+mc26.2.jar
+DIM sample=0 grid=1 total=296.05 command=3.75 delivery=1.27 handler=54.40 load=28.24 read=4.15 create=5.56 add=1.92 packets=10.86 terrain=223.08 close=2.70 gc=0 meshes=0 queued=0 section=213.61
+DIM sample=1 grid=0 total=102.44 command=1.11 delivery=1.98 handler=30.41 load=5.64 read=0.00 create=0.00 add=0.00 packets=6.04 terrain=60.41 close=2.48 gc=0 meshes=0 queued=0 section=44.00
+DIM sample=2 grid=1 total=103.56 command=0.91 delivery=0.78 handler=36.73 load=19.75 read=3.67 create=4.82 add=1.36 packets=4.80 terrain=58.05 close=2.29 gc=0 meshes=0 queued=0 section=35.27
+DIM sample=3 grid=0 total=152.17 command=0.95 delivery=1.87 handler=20.26 load=4.09 read=0.00 create=0.00 add=0.00 packets=3.70 terrain=122.53 close=2.87 gc=29 meshes=0 queued=0 section=89.11
+DIM sample=4 grid=1 total=157.24 command=1.18 delivery=1.18 handler=68.58 load=50.22 read=34.54 create=35.95 add=1.43 packets=4.20 terrain=79.39 close=2.71 gc=31 meshes=0 queued=0 section=75.78
+DIM sample=5 grid=0 total=150.38 command=1.08 delivery=1.85 handler=22.51 load=4.41 read=0.00 create=0.00 add=0.00 packets=3.13 terrain=119.65 close=2.15 gc=0 meshes=0 queued=0 section=93.72
+DIM sample=6 grid=1 total=205.21 command=0.84 delivery=0.86 handler=100.35 load=83.40 read=70.22 create=71.40 add=1.43 packets=3.10 terrain=97.07 close=2.99 gc=67 meshes=0 queued=0 section=66.00
+DIM sample=7 grid=0 total=152.40 command=0.95 delivery=0.89 handler=26.57 load=4.43 read=0.00 create=0.00 add=0.00 packets=3.00 terrain=118.40 close=2.59 gc=0 meshes=0 queued=0 section=88.40
+DIM sample=8 grid=1 total=154.17 command=0.95 delivery=1.08 handler=65.84 load=46.64 read=28.53 create=30.01 add=1.51 packets=5.46 terrain=78.42 close=2.41 gc=24 meshes=0 queued=0 section=62.95
+DIM sample=9 grid=0 total=156.58 command=0.70 delivery=0.97 handler=18.24 load=3.80 read=0.00 create=0.00 add=0.00 packets=1.41 terrain=132.50 close=2.76 gc=25 meshes=0 queued=0 section=95.62
+DIM sample=10 grid=1 total=152.06 command=0.78 delivery=0.83 handler=51.06 load=34.96 read=19.20 create=20.72 add=1.30 packets=3.82 terrain=92.61 close=2.96 gc=16 meshes=0 queued=0 section=86.29
+DIM PASS
+LOAD_PROBE remote phase=0 active=0
+LOAD_PROBE remote phase=4 active=0
+LOAD_PROBE approach active=1536 visible=824
+LOAD_PROBE first_visible_ms=264.6897 active=168 visible=43
+LOAD_PROBE ready_ms=1843.05 active=1536
+LOAD_PROBE first_visible_ms=203.585 active=200 visible=43
+LOAD_PROBE ready_ms=945.8346 active=1536
+LOAD_PROBE first_visible_ms=202.3326 active=168 visible=43
+LOAD_PROBE ready_ms=807.2612 active=1536
+LOAD_PROBE first_visible_ms=151.7816 active=8 visible=1
+LOAD_PROBE ready_ms=704.5401 active=1536
+LOAD_PROBE first_visible_ms=148.7163 active=168 visible=23
+LOAD_PROBE ready_ms=600.8219 active=1536
+d1fecac5e5b92ce143ae543a8406236ca01c26c7e6a979768ace4b97f2c91ec2  litematica-fix-0.7.0+mc26.2.jar
+DIM sample=0 grid=1 total=348.13 command=1.36 delivery=1.21 handler=54.77 load=28.85 read=5.52 create=6.75 add=2.00 packets=10.43 terrain=277.32 close=3.03 gc=0 meshes=0 queued=0 section=247.72
+DIM sample=1 grid=0 total=153.14 command=1.54 delivery=2.54 handler=33.68 load=5.63 read=0.00 create=0.00 add=0.00 packets=8.08 terrain=104.54 close=2.77 gc=0 meshes=0 queued=0 section=100.62
+DIM sample=2 grid=1 total=201.76 command=1.35 delivery=1.70 handler=42.94 load=20.12 read=3.95 create=5.12 add=1.26 packets=4.73 terrain=148.58 close=2.47 gc=23 meshes=0 queued=0 section=112.73
+DIM sample=3 grid=0 total=148.66 command=1.07 delivery=2.12 handler=23.60 load=5.82 read=0.00 create=0.00 add=0.00 packets=3.88 terrain=115.59 close=2.40 gc=0 meshes=0 queued=0 section=111.81
+DIM sample=4 grid=1 total=155.70 command=0.94 delivery=2.29 handler=69.77 load=49.41 read=29.14 create=31.16 add=1.43 packets=5.33 terrain=74.20 close=3.17 gc=24 meshes=0 queued=0 section=70.11
+DIM sample=5 grid=0 total=150.88 command=1.53 delivery=2.46 handler=23.49 load=4.40 read=0.00 create=0.00 add=0.00 packets=3.89 terrain=117.22 close=2.27 gc=0 meshes=0 queued=0 section=98.09
+DIM sample=6 grid=1 total=149.68 command=1.11 delivery=1.96 handler=69.83 load=49.21 read=32.11 create=33.65 add=1.56 packets=4.62 terrain=69.88 close=2.29 gc=28 meshes=0 queued=0 section=66.07
+DIM sample=7 grid=0 total=254.32 command=1.01 delivery=0.92 handler=25.70 load=6.09 read=0.00 create=0.00 add=0.00 packets=3.18 terrain=220.84 close=2.68 gc=45 meshes=0 queued=0 section=176.75
+DIM sample=8 grid=1 total=204.96 command=0.92 delivery=0.84 handler=61.06 load=44.43 read=28.96 create=30.52 add=1.61 packets=4.08 terrain=134.94 close=3.11 gc=25 meshes=0 queued=0 section=93.79
+DIM sample=9 grid=0 total=196.92 command=1.31 delivery=1.32 handler=25.37 load=4.51 read=0.00 create=0.00 add=0.00 packets=3.18 terrain=163.72 close=2.01 gc=35 meshes=0 queued=0 section=149.49
+DIM sample=10 grid=1 total=151.87 command=0.98 delivery=1.07 handler=42.98 load=20.73 read=3.83 create=4.92 add=1.38 packets=4.00 terrain=100.82 close=2.01 gc=0 meshes=0 queued=0 section=88.23
+DIM PASS
+LOAD_PROBE remote phase=0 active=0
+LOAD_PROBE remote phase=4 active=0
+LOAD_PROBE approach active=1218 visible=824
+LOAD_PROBE first_visible_ms=1523.0485 active=168 visible=43
+LOAD_PROBE ready_ms=2218.7935 active=1218
+LOAD_PROBE first_visible_ms=145.4092 active=136 visible=23
+LOAD_PROBE ready_ms=696.498 active=1218
+LOAD_PROBE first_visible_ms=150.0834 active=72 visible=8
+LOAD_PROBE ready_ms=645.6332 active=1218
+LOAD_PROBE first_visible_ms=160.365 active=168 visible=43
+LOAD_PROBE ready_ms=652.3463 active=1218
+LOAD_PROBE first_visible_ms=149.0179 active=8 visible=1
+LOAD_PROBE ready_ms=855.5601 active=1218
+LOAD_PROBE atomic replacement passed
+LOAD_PROBE eviction and move back passed
+LOAD_PROBE file return passed
+LOAD_PROBE loadEntireSchematics remote gold block passed
+LOAD_PROBE split regions 10000 blocks apart passed
+CONVERT raw=2e3e39186b5054dc643d6945e2f169ec485a73d9cfc9714aedaf8b993a1dbd1b
+CONVERT round=0 button_ms=4.5 total_ms=4004.6 max_gap_ms=53.9 samples=966 heap_mib=1509 tiles=28954 entities=206 sha=96273a9979293ab2cc13770aa849b7fa685721a36f366049c68bee3d0a09bb25
+CONVERT palette=e0eef7a7c4e291c109e5e38cd4eb2ef85983e04a36aa282fffc05e2193f14b2b
+CONVERT raw=2e3e39186b5054dc643d6945e2f169ec485a73d9cfc9714aedaf8b993a1dbd1b
+CONVERT round=1 button_ms=0.8 total_ms=519.3 max_gap_ms=30.4 samples=125 heap_mib=1080 tiles=28954 entities=206 sha=96273a9979293ab2cc13770aa849b7fa685721a36f366049c68bee3d0a09bb25
+CONVERT palette=e0eef7a7c4e291c109e5e38cd4eb2ef85983e04a36aa282fffc05e2193f14b2b
+CONVERT raw=2e3e39186b5054dc643d6945e2f169ec485a73d9cfc9714aedaf8b993a1dbd1b
+CONVERT round=0 button_ms=0.7 total_ms=2452.3 max_gap_ms=48.4 samples=638 heap_mib=1610 tiles=28954 entities=206 sha=96273a9979293ab2cc13770aa849b7fa685721a36f366049c68bee3d0a09bb25
+CONVERT palette=e0eef7a7c4e291c109e5e38cd4eb2ef85983e04a36aa282fffc05e2193f14b2b
+CONVERT raw=2e3e39186b5054dc643d6945e2f169ec485a73d9cfc9714aedaf8b993a1dbd1b
+CONVERT round=1 button_ms=0.6 total_ms=460.7 max_gap_ms=32.2 samples=120 heap_mib=1375 tiles=28954 entities=206 sha=96273a9979293ab2cc13770aa849b7fa685721a36f366049c68bee3d0a09bb25
+CONVERT palette=e0eef7a7c4e291c109e5e38cd4eb2ef85983e04a36aa282fffc05e2193f14b2b
+CONVERT raw=2e3e39186b5054dc643d6945e2f169ec485a73d9cfc9714aedaf8b993a1dbd1b
+CONVERT round=0 button_ms=0.8 total_ms=3030.2 max_gap_ms=53.1 samples=727 heap_mib=1717 tiles=28954 entities=206 sha=96273a9979293ab2cc13770aa849b7fa685721a36f366049c68bee3d0a09bb25
+CONVERT palette=e0eef7a7c4e291c109e5e38cd4eb2ef85983e04a36aa282fffc05e2193f14b2b
+CONVERT raw=2e3e39186b5054dc643d6945e2f169ec485a73d9cfc9714aedaf8b993a1dbd1b
+CONVERT round=1 button_ms=0.6 total_ms=360.2 max_gap_ms=45.2 samples=99 heap_mib=1691 tiles=28954 entities=206 sha=96273a9979293ab2cc13770aa849b7fa685721a36f366049c68bee3d0a09bb25
+CONVERT palette=e0eef7a7c4e291c109e5e38cd4eb2ef85983e04a36aa282fffc05e2193f14b2b
+CONVERT raw=2e3e39186b5054dc643d6945e2f169ec485a73d9cfc9714aedaf8b993a1dbd1b
+CONVERT round=0 button_ms=0.4 total_ms=1847.5 max_gap_ms=41.5 samples=513 heap_mib=1751 tiles=28954 entities=206 sha=96273a9979293ab2cc13770aa849b7fa685721a36f366049c68bee3d0a09bb25
+CONVERT palette=e0eef7a7c4e291c109e5e38cd4eb2ef85983e04a36aa282fffc05e2193f14b2b
+CONVERT raw=2e3e39186b5054dc643d6945e2f169ec485a73d9cfc9714aedaf8b993a1dbd1b
+CONVERT round=1 button_ms=0.5 total_ms=249.8 max_gap_ms=16.1 samples=115 heap_mib=1241 tiles=28954 entities=206 sha=96273a9979293ab2cc13770aa849b7fa685721a36f366049c68bee3d0a09bb25
+CONVERT palette=e0eef7a7c4e291c109e5e38cd4eb2ef85983e04a36aa282fffc05e2193f14b2b
+CONVERT raw=2e3e39186b5054dc643d6945e2f169ec485a73d9cfc9714aedaf8b993a1dbd1b
+CONVERT round=0 button_ms=0.4 total_ms=1650.0 max_gap_ms=37.2 samples=466 heap_mib=1785 tiles=28954 entities=206 sha=96273a9979293ab2cc13770aa849b7fa685721a36f366049c68bee3d0a09bb25
+CONVERT palette=e0eef7a7c4e291c109e5e38cd4eb2ef85983e04a36aa282fffc05e2193f14b2b
+CONVERT raw=2e3e39186b5054dc643d6945e2f169ec485a73d9cfc9714aedaf8b993a1dbd1b
+CONVERT round=1 button_ms=0.4 total_ms=249.8 max_gap_ms=28.2 samples=107 heap_mib=1820 tiles=28954 entities=206 sha=96273a9979293ab2cc13770aa849b7fa685721a36f366049c68bee3d0a09bb25
+CONVERT palette=e0eef7a7c4e291c109e5e38cd4eb2ef85983e04a36aa282fffc05e2193f14b2b
+CONVERT raw=2e3e39186b5054dc643d6945e2f169ec485a73d9cfc9714aedaf8b993a1dbd1b
+CONVERT round=2 button_ms=204.9 total_ms=209.4 max_gap_ms=207.6 samples=2 heap_mib=998 tiles=28954 entities=206 sha=96273a9979293ab2cc13770aa849b7fa685721a36f366049c68bee3d0a09bb25
+CONVERT palette=e0eef7a7c4e291c109e5e38cd4eb2ef85983e04a36aa282fffc05e2193f14b2b
+CONVERT duplicate click, closed screen, auto placement and dimension restore passed
+CONVERT raw=2e3e39186b5054dc643d6945e2f169ec485a73d9cfc9714aedaf8b993a1dbd1b
+CONVERT restore sha=96273a9979293ab2cc13770aa849b7fa685721a36f366049c68bee3d0a09bb25
+CONVERT palette=e0eef7a7c4e291c109e5e38cd4eb2ef85983e04a36aa282fffc05e2193f14b2b
+CONVERT pending request invalidated
+CONVERT malformed input rejected
+CONVERT PASS
+
+8c4bd7530c723e0b68b9b537549a1da63dfc29f901a4ffa26369568e160833f9  litematica-fix-0.6.0+mc26.3.jar
+DIM sample=0 grid=1 total=492.53 command=1.48 delivery=2.83 handler=53.79 load=25.21 read=4.91 create=6.50 add=1.21 packets=12.21 terrain=418.78 close=3.43 gc=34 meshes=0 queued=0 section=400.98
+DIM sample=1 grid=0 total=402.12 command=1.49 delivery=2.42 handler=32.83 load=6.07 read=0.00 create=0.00 add=0.00 packets=15.15 terrain=348.01 close=2.22 gc=36 meshes=0 queued=0 section=320.55
+DIM sample=2 grid=1 total=399.18 command=1.23 delivery=4.02 handler=48.04 load=22.36 read=4.58 create=6.77 add=1.21 packets=14.86 terrain=329.50 close=1.53 gc=34 meshes=0 queued=0 section=298.23
+DIM sample=3 grid=0 total=402.66 command=1.60 delivery=2.60 handler=30.00 load=5.46 read=0.00 create=0.00 add=0.00 packets=15.38 terrain=351.20 close=1.87 gc=37 meshes=0 queued=0 section=303.98
+DIM sample=4 grid=1 total=399.71 command=1.91 delivery=5.36 handler=51.48 load=26.18 read=4.52 create=6.13 add=1.37 packets=17.52 terrain=321.97 close=1.47 gc=45 meshes=0 queued=0 section=281.12
+DIM sample=5 grid=0 total=401.75 command=1.82 delivery=2.32 handler=21.44 load=4.25 read=0.00 create=0.00 add=0.00 packets=9.77 terrain=364.73 close=1.66 gc=22 meshes=0 queued=0 section=328.56
+DIM sample=6 grid=1 total=348.52 command=0.93 delivery=5.14 handler=38.51 load=20.37 read=3.72 create=5.27 add=1.19 packets=10.49 terrain=292.26 close=1.19 gc=21 meshes=0 queued=0 section=288.45
+DIM sample=7 grid=0 total=377.24 command=12.20 delivery=3.55 handler=19.48 load=4.87 read=0.00 create=0.00 add=0.00 packets=7.65 terrain=332.99 close=1.37 gc=0 meshes=0 queued=0 section=318.70
+DIM sample=8 grid=1 total=400.63 command=0.72 delivery=1.02 handler=26.99 load=14.27 read=2.43 create=3.26 add=0.81 packets=6.25 terrain=364.59 close=1.06 gc=34 meshes=0 queued=0 section=317.32
+DIM sample=9 grid=0 total=350.72 command=0.68 delivery=0.93 handler=14.43 load=3.82 read=0.00 create=0.00 add=0.00 packets=5.48 terrain=327.40 close=1.80 gc=0 meshes=0 queued=0 section=310.20
+DIM sample=10 grid=1 total=352.74 command=0.68 delivery=1.69 handler=28.47 load=14.07 read=2.58 create=3.56 add=1.13 packets=7.58 terrain=312.58 close=1.74 gc=0 meshes=0 queued=0 section=294.77
+DIM PASS
+LOAD_PROBE remote phase=0 active=0
+LOAD_PROBE remote phase=4 active=0
+LOAD_PROBE approach active=1536 visible=824
+LOAD_PROBE first_visible_ms=398.2197 active=168 visible=43
+LOAD_PROBE ready_ms=3128.5347 active=1536
+LOAD_PROBE first_visible_ms=213.1879 active=136 visible=34
+LOAD_PROBE ready_ms=742.184 active=1536
+LOAD_PROBE first_visible_ms=195.4357 active=136 visible=34
+LOAD_PROBE ready_ms=797.917 active=1536
+LOAD_PROBE first_visible_ms=154.6023 active=168 visible=43
+LOAD_PROBE ready_ms=598.8632 active=1536
+LOAD_PROBE first_visible_ms=148.6422 active=136 visible=34
+LOAD_PROBE ready_ms=695.8246 active=1536
+f181ad8e79fe8307574744a57def04b289ea1fee018c2235d07c46a17dd06153  litematica-fix-0.7.0+mc26.3.jar
+DIM sample=0 grid=1 total=548.80 command=1.37 delivery=2.71 handler=48.76 load=23.51 read=4.35 create=5.71 add=1.26 packets=12.23 terrain=480.55 close=3.18 gc=41 meshes=0 queued=0 section=470.11
+DIM sample=1 grid=0 total=552.36 command=59.35 delivery=11.94 handler=34.28 load=6.31 read=0.00 create=0.00 add=0.00 packets=16.08 terrain=428.40 close=2.31 gc=10 meshes=0 queued=0 section=402.57
+DIM sample=2 grid=1 total=350.68 command=0.87 delivery=3.34 handler=42.47 load=20.91 read=3.90 create=5.60 add=1.34 packets=46.35 terrain=255.52 close=2.13 gc=32 meshes=0 queued=0 section=248.72
+DIM sample=3 grid=0 total=399.18 command=1.28 delivery=2.21 handler=25.13 load=4.63 read=0.00 create=0.00 add=0.00 packets=10.58 terrain=358.29 close=1.68 gc=30 meshes=0 queued=0 section=334.96
+DIM sample=4 grid=1 total=401.72 command=0.85 delivery=2.33 handler=37.38 load=20.63 read=3.91 create=5.18 add=1.07 packets=12.51 terrain=347.24 close=1.42 gc=29 meshes=0 queued=0 section=298.17
+DIM sample=5 grid=0 total=351.23 command=0.83 delivery=2.46 handler=23.10 load=5.53 read=0.00 create=0.00 add=0.00 packets=10.38 terrain=313.11 close=1.35 gc=26 meshes=0 queued=0 section=308.43
+DIM sample=6 grid=1 total=399.98 command=0.80 delivery=1.38 handler=28.85 load=15.51 read=2.82 create=3.64 add=0.48 packets=36.46 terrain=331.47 close=1.02 gc=27 meshes=0 queued=0 section=297.10
+DIM sample=7 grid=0 total=349.16 command=0.55 delivery=1.27 handler=16.07 load=3.31 read=0.00 create=0.00 add=0.00 packets=6.28 terrain=323.87 close=1.12 gc=20 meshes=0 queued=0 section=299.70
+DIM sample=8 grid=1 total=351.47 command=0.64 delivery=1.22 handler=23.13 load=12.42 read=2.85 create=3.41 add=0.89 packets=7.62 terrain=317.21 close=1.66 gc=0 meshes=0 queued=0 section=309.64
+DIM sample=9 grid=0 total=351.62 command=1.01 delivery=0.87 handler=14.76 load=2.75 read=0.00 create=0.00 add=0.00 packets=6.88 terrain=326.70 close=1.40 gc=24 meshes=0 queued=0 section=308.79
+DIM sample=10 grid=1 total=402.93 command=0.96 delivery=0.75 handler=22.92 load=11.16 read=2.16 create=2.84 add=0.44 packets=7.37 terrain=367.84 close=3.09 gc=0 meshes=0 queued=0 section=319.58
+DIM PASS
+LOAD_PROBE remote phase=0 active=0
+LOAD_PROBE remote phase=4 active=0
+LOAD_PROBE approach active=1218 visible=824
+LOAD_PROBE first_visible_ms=193.9116 active=104 visible=23
+LOAD_PROBE ready_ms=1146.9196 active=1218
+LOAD_PROBE first_visible_ms=147.5105 active=168 visible=43
+LOAD_PROBE ready_ms=653.234 active=1218
+LOAD_PROBE first_visible_ms=106.2547 active=40 visible=1
+LOAD_PROBE ready_ms=595.3696 active=1218
+LOAD_PROBE first_visible_ms=104.8412 active=104 visible=16
+LOAD_PROBE ready_ms=398.2362 active=1218
+LOAD_PROBE first_visible_ms=105.1166 active=168 visible=23
+LOAD_PROBE ready_ms=499.2145 active=1218
+LOAD_PROBE atomic replacement passed
+LOAD_PROBE eviction and move back passed
+LOAD_PROBE file return passed
+LOAD_PROBE loadEntireSchematics remote gold block passed
+LOAD_PROBE split regions 10000 blocks apart passed
+CONVERT raw=96d6bd6065997f796bdc4fb63952efc340deb8698b61db09e610a700299129bf
+CONVERT round=0 button_ms=3.7 total_ms=5516.9 max_gap_ms=65.7 samples=1429 heap_mib=1589 tiles=28954 entities=206 sha=f1c796575817744518f3d11242ae6ce020ef360531581c94568021abb594e8e8
+CONVERT palette=e0eef7a7c4e291c109e5e38cd4eb2ef85983e04a36aa282fffc05e2193f14b2b
+CONVERT raw=96d6bd6065997f796bdc4fb63952efc340deb8698b61db09e610a700299129bf
+CONVERT round=1 button_ms=0.5 total_ms=333.2 max_gap_ms=37.7 samples=122 heap_mib=1600 tiles=28954 entities=206 sha=f1c796575817744518f3d11242ae6ce020ef360531581c94568021abb594e8e8
+CONVERT palette=e0eef7a7c4e291c109e5e38cd4eb2ef85983e04a36aa282fffc05e2193f14b2b
+CONVERT raw=96d6bd6065997f796bdc4fb63952efc340deb8698b61db09e610a700299129bf
+CONVERT round=0 button_ms=0.4 total_ms=2700.0 max_gap_ms=31.5 samples=831 heap_mib=2029 tiles=28954 entities=206 sha=f1c796575817744518f3d11242ae6ce020ef360531581c94568021abb594e8e8
+CONVERT palette=e0eef7a7c4e291c109e5e38cd4eb2ef85983e04a36aa282fffc05e2193f14b2b
+CONVERT raw=96d6bd6065997f796bdc4fb63952efc340deb8698b61db09e610a700299129bf
+CONVERT round=1 button_ms=0.4 total_ms=309.2 max_gap_ms=20.2 samples=118 heap_mib=1600 tiles=28954 entities=206 sha=f1c796575817744518f3d11242ae6ce020ef360531581c94568021abb594e8e8
+CONVERT palette=e0eef7a7c4e291c109e5e38cd4eb2ef85983e04a36aa282fffc05e2193f14b2b
+CONVERT raw=96d6bd6065997f796bdc4fb63952efc340deb8698b61db09e610a700299129bf
+CONVERT round=0 button_ms=0.5 total_ms=2450.4 max_gap_ms=31.2 samples=855 heap_mib=1920 tiles=28954 entities=206 sha=f1c796575817744518f3d11242ae6ce020ef360531581c94568021abb594e8e8
+CONVERT palette=e0eef7a7c4e291c109e5e38cd4eb2ef85983e04a36aa282fffc05e2193f14b2b
+CONVERT raw=96d6bd6065997f796bdc4fb63952efc340deb8698b61db09e610a700299129bf
+CONVERT round=1 button_ms=0.4 total_ms=249.9 max_gap_ms=23.3 samples=136 heap_mib=1909 tiles=28954 entities=206 sha=f1c796575817744518f3d11242ae6ce020ef360531581c94568021abb594e8e8
+CONVERT palette=e0eef7a7c4e291c109e5e38cd4eb2ef85983e04a36aa282fffc05e2193f14b2b
+CONVERT raw=96d6bd6065997f796bdc4fb63952efc340deb8698b61db09e610a700299129bf
+CONVERT round=0 button_ms=0.4 total_ms=2200.5 max_gap_ms=27.1 samples=825 heap_mib=2008 tiles=28954 entities=206 sha=f1c796575817744518f3d11242ae6ce020ef360531581c94568021abb594e8e8
+CONVERT palette=e0eef7a7c4e291c109e5e38cd4eb2ef85983e04a36aa282fffc05e2193f14b2b
+CONVERT raw=96d6bd6065997f796bdc4fb63952efc340deb8698b61db09e610a700299129bf
+CONVERT round=1 button_ms=0.4 total_ms=250.7 max_gap_ms=14.2 samples=128 heap_mib=2006 tiles=28954 entities=206 sha=f1c796575817744518f3d11242ae6ce020ef360531581c94568021abb594e8e8
+CONVERT palette=e0eef7a7c4e291c109e5e38cd4eb2ef85983e04a36aa282fffc05e2193f14b2b
+CONVERT raw=96d6bd6065997f796bdc4fb63952efc340deb8698b61db09e610a700299129bf
+CONVERT round=0 button_ms=0.4 total_ms=2000.6 max_gap_ms=29.1 samples=818 heap_mib=2051 tiles=28954 entities=206 sha=f1c796575817744518f3d11242ae6ce020ef360531581c94568021abb594e8e8
+CONVERT palette=e0eef7a7c4e291c109e5e38cd4eb2ef85983e04a36aa282fffc05e2193f14b2b
+CONVERT raw=96d6bd6065997f796bdc4fb63952efc340deb8698b61db09e610a700299129bf
+CONVERT round=1 button_ms=0.4 total_ms=199.6 max_gap_ms=12.9 samples=114 heap_mib=1922 tiles=28954 entities=206 sha=f1c796575817744518f3d11242ae6ce020ef360531581c94568021abb594e8e8
+CONVERT palette=e0eef7a7c4e291c109e5e38cd4eb2ef85983e04a36aa282fffc05e2193f14b2b
+CONVERT raw=96d6bd6065997f796bdc4fb63952efc340deb8698b61db09e610a700299129bf
+CONVERT round=2 button_ms=170.7 total_ms=173.4 max_gap_ms=172.3 samples=2 heap_mib=1128 tiles=28954 entities=206 sha=f1c796575817744518f3d11242ae6ce020ef360531581c94568021abb594e8e8
+CONVERT palette=e0eef7a7c4e291c109e5e38cd4eb2ef85983e04a36aa282fffc05e2193f14b2b
+CONVERT duplicate click, closed screen, auto placement and dimension restore passed
+CONVERT raw=96d6bd6065997f796bdc4fb63952efc340deb8698b61db09e610a700299129bf
+CONVERT restore sha=f1c796575817744518f3d11242ae6ce020ef360531581c94568021abb594e8e8
+CONVERT palette=e0eef7a7c4e291c109e5e38cd4eb2ef85983e04a36aa282fffc05e2193f14b2b
+CONVERT pending request invalidated
+CONVERT malformed input rejected
+CONVERT PASS
+

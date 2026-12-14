@@ -82,14 +82,14 @@ public final class MoveInterpolator {
             for (Box box : placement.getSubRegionBoxes(SubRegionPlacement.RequiredEnabled.PLACEMENT_ENABLED).values()) {
                 BlockPos a = box.getPos1(), b = box.getPos2();
                 if (a == null || b == null) continue;
-                lagging.add(new LagBox(Math.min(a.getX(), b.getX()), Math.min(a.getY(), b.getY()), Math.min(a.getZ(), b.getZ()),
+                lagging.add(new LagBox(placement, Math.min(a.getX(), b.getX()), Math.min(a.getY(), b.getY()), Math.min(a.getZ(), b.getZ()),
                         Math.max(a.getX(), b.getX()), Math.max(a.getY(), b.getY()), Math.max(a.getZ(), b.getZ()), lag));
             }
         });
         laggingBoxes = lagging.isEmpty() ? List.of() : lagging;
     }
 
-    private record LagBox(int minX, int minY, int minZ, int maxX, int maxY, int maxZ, Vec3 lag) {}
+    private record LagBox(SchematicPlacement placement, int minX, int minY, int minZ, int maxX, int maxY, int maxZ, Vec3 lag) {}
 
     private static volatile List<LagBox> laggingBoxes = List.of();
 
@@ -119,6 +119,8 @@ public final class MoveInterpolator {
     public static void forget(SchematicPlacement placement) {
         DISPLAYED.remove(placement);
         HOLDS.remove(placement);
+        if (!laggingBoxes.isEmpty())
+            laggingBoxes = laggingBoxes.stream().filter(box -> box.placement() != placement).toList();
     }
 
     public static void clear() {

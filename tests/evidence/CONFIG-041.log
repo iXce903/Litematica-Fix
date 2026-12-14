@@ -1,0 +1,71 @@
+Litematica Fix 0.4.1 | 2026-12-14 | Windows, Java 25, Fabric Loader 0.20.1
+
+litematica-fix-0.4.0+mc26.3.jar SHA256 704352b4ea9b7968a09f6c103b2d641028abbca07f3989f70a30f280a515f21b
+render-26.3-oldKeys1.log
+	- litematica 0.29.2
+	- litematica_fix 0.4.0+mc26.3
+	- malilib 0.30.3
+[10:11:36] [Render thread/INFO] (Minecraft) [STDOUT]: CONFIG_PROBE T+F locks=12288 screen=null
+[10:11:36] [Render thread/INFO] (Minecraft) [STDOUT]: CONFIG_PROBE reproduced old shortcut failure
+BUILD SUCCESSFUL in 44s
+
+litematica-fix-0.4.1+mc26.1.2.jar SHA256 6bdb463c9773fb824d80066fb94f6b50c5175fb6bc1be212111741fb9fb61fc7
+render-26.1.2-tfFinal1.log
+	- litematica 0.27.15
+	- litematica_fix 0.4.1+mc26.1.2
+	- malilib 0.28.13
+[10:24:16] [Render thread/INFO] (Minecraft) [STDOUT]: CONFIG_PROBE T+F locks=48 screen=litematica.fix.FixConfigScreen@246ee5
+[10:24:17] [Render thread/INFO] (Minecraft) [STDOUT]: CONFIG_PROBE selected malilib from [litematica, litematica_fix, malilib]
+[10:24:18] [Render thread/INFO] (Minecraft) [STDOUT]: CONFIG_PROBE selected litematica_fix from [litematica, litematica_fix, malilib]
+[10:24:18] [Render thread/INFO] (Minecraft) [STDOUT]: CONFIG_PROBE selected litematica from [litematica, litematica_fix, malilib]
+[10:24:19] [Render thread/INFO] (Minecraft) [STDOUT]: CONFIG_PROBE selected litematica_fix from [litematica, litematica_fix, malilib]
+[10:24:19] [Render thread/INFO] (Minecraft) [STDOUT]: CONFIG_PROBE restored Preset · Balanced
+[10:24:19] [Render thread/INFO] (Minecraft) [STDOUT]: CONFIG_PROBE reverse order, Escape and modifiers passed
+[10:24:19] [Render thread/INFO] (Minecraft) [STDOUT]: CONFIG_PROBE single F, single T and chat passed
+[10:24:20] [Render thread/INFO] (Minecraft) [STDOUT]: CONFIG_PROBE disabled switcher respected
+[10:24:20] [Render thread/INFO] (Minecraft) [STDOUT]: CONFIG_PROBE selected litematica_fix from [litematica, litematica_fix, malilib]
+[10:24:20] [Render thread/INFO] (Minecraft) [STDOUT]: CONFIG_PROBE held chord and self-selection passed
+[10:24:20] [Render thread/INFO] (Minecraft) [STDOUT]: CONFIG_PROBE PASS
+BUILD SUCCESSFUL in 42s
+Post-run checks: original rendering profile restored, 4 screenshots, no alternate shortcut in Hotkeys.
+
+litematica-fix-0.4.1+mc26.2.jar SHA256 a9ec2fe264f18e36c6c212effb07267ba0d37cf5dd06438c9a2c3b6649cb7558
+render-26.2-tfFinal1.log
+	- litematica 0.28.9
+	- litematica_fix 0.4.1+mc26.2
+	- malilib 0.29.7
+[10:23:33] [Render thread/INFO] (Minecraft) [STDOUT]: CONFIG_PROBE T+F locks=48 screen=litematica.fix.FixConfigScreen@c487e96
+[10:23:34] [Render thread/INFO] (Minecraft) [STDOUT]: CONFIG_PROBE selected malilib from [litematica, litematica_fix, malilib]
+[10:23:35] [Render thread/INFO] (Minecraft) [STDOUT]: CONFIG_PROBE selected litematica_fix from [litematica, litematica_fix, malilib]
+[10:23:35] [Render thread/INFO] (Minecraft) [STDOUT]: CONFIG_PROBE selected litematica from [litematica, litematica_fix, malilib]
+[10:23:35] [Render thread/INFO] (Minecraft) [STDOUT]: CONFIG_PROBE selected litematica_fix from [litematica, litematica_fix, malilib]
+[10:23:35] [Render thread/INFO] (Minecraft) [STDOUT]: CONFIG_PROBE restored Preset · Balanced
+[10:23:36] [Render thread/INFO] (Minecraft) [STDOUT]: CONFIG_PROBE reverse order, Escape and modifiers passed
+[10:23:36] [Render thread/INFO] (Minecraft) [STDOUT]: CONFIG_PROBE single F, single T and chat passed
+[10:23:36] [Render thread/INFO] (Minecraft) [STDOUT]: CONFIG_PROBE disabled switcher respected
+[10:23:37] [Render thread/INFO] (Minecraft) [STDOUT]: CONFIG_PROBE selected litematica_fix from [litematica, litematica_fix, malilib]
+[10:23:37] [Render thread/INFO] (Minecraft) [STDOUT]: CONFIG_PROBE held chord and self-selection passed
+[10:23:37] [Render thread/INFO] (Minecraft) [STDOUT]: CONFIG_PROBE PASS
+BUILD SUCCESSFUL in 41s
+Post-run checks: original rendering profile restored, 4 screenshots, no alternate shortcut in Hotkeys.
+
+litematica-fix-0.4.1+mc26.3.jar SHA256 456a0e76b027a6e34942fdb6d1b38a67a8988f41fbc631c8571578147b3df6d8
+render-26.3-tfFinal1.log
+	- litematica 0.29.2
+	- litematica_fix 0.4.1+mc26.3
+	- malilib 0.30.3
+[10:22:51] [Render thread/INFO] (Minecraft) [STDOUT]: CONFIG_PROBE T+F locks=12288 screen=litematica.fix.FixConfigScreen@445f7586
+[10:22:52] [Render thread/INFO] (Minecraft) [STDOUT]: CONFIG_PROBE selected malilib from [litematica, litematica_fix, malilib]
+[10:22:53] [Render thread/INFO] (Minecraft) [STDOUT]: CONFIG_PROBE selected litematica_fix from [litematica, litematica_fix, malilib]
+[10:22:53] [Render thread/INFO] (Minecraft) [STDOUT]: CONFIG_PROBE selected litematica from [litematica, litematica_fix, malilib]
+[10:22:53] [Render thread/INFO] (Minecraft) [STDOUT]: CONFIG_PROBE selected litematica_fix from [litematica, litematica_fix, malilib]
+[10:22:54] [Render thread/INFO] (Minecraft) [STDOUT]: CONFIG_PROBE restored Preset · Balanced
+[10:22:54] [Render thread/INFO] (Minecraft) [STDOUT]: CONFIG_PROBE reverse order, Escape and modifiers passed
+[10:22:54] [Render thread/INFO] (Minecraft) [STDOUT]: CONFIG_PROBE single F, single T and chat passed
+[10:22:55] [Render thread/INFO] (Minecraft) [STDOUT]: CONFIG_PROBE disabled switcher respected
+[10:22:55] [Render thread/INFO] (Minecraft) [STDOUT]: CONFIG_PROBE selected litematica_fix from [litematica, litematica_fix, malilib]
+[10:22:55] [Render thread/INFO] (Minecraft) [STDOUT]: CONFIG_PROBE held chord and self-selection passed
+[10:22:55] [Render thread/INFO] (Minecraft) [STDOUT]: CONFIG_PROBE PASS
+BUILD SUCCESSFUL in 43s
+Post-run checks: original rendering profile restored, 4 screenshots, no alternate shortcut in Hotkeys.
+Window automation was stopped before the optional repeat on the final build. The tests above use client keyboard and screen events.

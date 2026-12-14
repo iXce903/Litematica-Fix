@@ -1,4 +1,11 @@
 {
+  "litematica_fix.load.placement_failed": "投影 %s 已加载，但未能完成自动放置，请检查放置列表。",
+  "litematica_fix.load.start": "正在后台加载 %s，可以关闭此界面。",
+  "litematica_fix.load.busy": "仍在加载 %s，请稍后再试。",
+  "litematica_fix.config.shortcut": "打开设置：%s",
+  "litematica_fix.config.record": "请按下快捷键 · Esc 取消",
+  "litematica_fix.config.reserved": "按键已被占用，请换一个",
+  "litematica_fix.config.reset": "重置",
   "litematica_fix.config.fixServuxPasteRouting": "关闭实体同步时保留 Servux 粘贴",
   "litematica_fix.config.save_error": "无法保存配置。",
   "litematica_fix.config.entityPreview": "纯实体投影预览修复",

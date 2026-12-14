@@ -68,9 +68,20 @@ public abstract class MixinSchematicVerifier extends TaskBase {
 
     @Unique private AsyncSchematicVerifier.Session litematicafastmove$session;
 
+    @Unique private boolean litematicafastmove$useOriginal;
+
     @Inject(method = "verifyChunks", at = @At("HEAD"), cancellable = true)
     private void verifyChunksAsync(ProfilerFiller profiler, CallbackInfoReturnable<Boolean> cir) {
-        if (!FastMoveConfig.ENABLE_ASYNC_VERIFY.getBooleanValue() || this.schematicPlacement == null) return;
+        var session = this.litematicafastmove$session;
+        if (session != null && (session.hasFailed() || !FastMoveConfig.ENABLE_ASYNC_VERIFY.getBooleanValue()
+                || this.schematicPlacement == null)) {
+            // Only merged results were removed from requiredChunks. Upstream finishes the rest.
+            session.cancel();
+            this.litematicafastmove$session = null;
+            this.litematicafastmove$useOriginal = true;
+        }
+        if (this.litematicafastmove$useOriginal || !FastMoveConfig.ENABLE_ASYNC_VERIFY.getBooleanValue()
+                || this.schematicPlacement == null) return;
 
         profiler.push("verify_chunks_async");
         cir.setReturnValue(this.litematicafastmove$verifyChunks());
@@ -205,6 +216,7 @@ public abstract class MixinSchematicVerifier extends TaskBase {
 
     @Inject(method = "reset", at = @At("HEAD"))
     private void cancelAsyncSession(CallbackInfo ci) {
+        this.litematicafastmove$useOriginal = false;
         if (this.litematicafastmove$session != null) {
             this.litematicafastmove$session.cancel();
             this.litematicafastmove$session = null;
@@ -215,14 +227,14 @@ public abstract class MixinSchematicVerifier extends TaskBase {
     @WrapOperation(method = "checkChangedPositions", at = @At(value = "INVOKE",
             target = "Lfi/dy/masa/litematica/world/WorldSchematic;hasChunkAt(Lnet/minecraft/core/BlockPos;)Z"))
     private boolean recheckWithoutWorldSchematic(WorldSchematic world, BlockPos pos, Operation<Boolean> original) {
-        if (FastMoveConfig.ENABLE_ASYNC_VERIFY.getBooleanValue() && this.schematicPlacement != null) return true;
+        if (!this.litematicafastmove$useOriginal && FastMoveConfig.ENABLE_ASYNC_VERIFY.getBooleanValue() && this.schematicPlacement != null) return true;
         return original.call(world, pos);
     }
 
     @WrapOperation(method = "checkChangedPositions", at = @At(value = "INVOKE",
             target = "Lfi/dy/masa/litematica/world/WorldSchematic;getBlockState(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/state/BlockState;"))
     private BlockState recheckFromPlacement(WorldSchematic world, BlockPos pos, Operation<BlockState> original) {
-        if (FastMoveConfig.ENABLE_ASYNC_VERIFY.getBooleanValue() && this.schematicPlacement != null) {
+        if (!this.litematicafastmove$useOriginal && FastMoveConfig.ENABLE_ASYNC_VERIFY.getBooleanValue() && this.schematicPlacement != null) {
             PlacementBlockAccessor accessor = PlacementAccessorRegistry.getOrCreate(this.schematicPlacement);
             if (accessor != null) return accessor.getBlockStateAt(pos.getX(), pos.getY(), pos.getZ());
         }

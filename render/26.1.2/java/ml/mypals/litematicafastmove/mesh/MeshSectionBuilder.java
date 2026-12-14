@@ -11,7 +11,6 @@ import fi.dy.masa.litematica.render.schematic.BlockModelRendererSchematic;
 import fi.dy.masa.litematica.render.schematic.FluidModelRendererSchematic;
 import fi.dy.masa.litematica.render.schematic.IBlockOutputSchematic;
 import fi.dy.masa.litematica.render.schematic.OverlayRenderType;
-import fi.dy.masa.litematica.schematic.placement.SchematicPlacement;
 import fi.dy.masa.litematica.world.WorldSchematic;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
 import ml.mypals.litematicafastmove.LitematicaFastMove;
@@ -37,13 +36,10 @@ import org.lwjgl.system.MemoryUtil;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.EnumMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Set;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.Executors;
 import java.util.function.Consumer;
@@ -70,114 +66,38 @@ public final class MeshSectionBuilder {
         return Thread.currentThread() instanceof MeshBuilderThread;
     }
 
-    /**
-     * 提交构建；keys == null 为完整构建。区段按离相机由近到远分批，分散到所有构建线程并行处理：
-     * 局部构建每批完成即交给 onBuilt，逐批生效；完整构建等所有批次完成后合并为一次整体替换。
-     * 被新一代构建取代时直接丢弃
-     */
-    static void submit(SchematicPlacement placement, PlacementMesh mesh, int generation, PlacementBlockAccessor accessor,
-                       BlockPos buildOrigin, Set<Long> keys, BlockPos clientDelta, WorldSchematic world, ClientLevel clientLevel,
-                       Consumer<PlacementMesh.BuiltPlacementBuffer> onBuilt) {
-        LayerRangeClip.Range range = LayerRangeClip.snapshot();
-        Vec3 camera = Minecraft.getInstance().gameRenderer.getMainCamera().position();
-        boolean full = keys == null;
-
-        List<Long> sectionKeys = full ? allSections(accessor) : new ArrayList<>(keys);
-        sectionKeys.sort(Comparator.comparingDouble(key -> distanceSq(key, clientDelta, camera)));
-        List<List<Long>> batches = partition(sectionKeys, Math.max(1, FastMoveConfig.BUILD_BATCH_SECTIONS.getIntegerValue()));
-        FullBuild collector = full ? new FullBuild(placement, generation, buildOrigin, batches.size(), onBuilt) : null;
-
-        for (List<Long> batch : batches) {
-            BUILDER.submit(() -> {
-                List<PlacementMesh.CpuSection> sections = null;
-                try {
-                    List<List<PlacementMesh.CpuSection>> built = new ArrayList<>(1);
-                    SchematicExit.plainFormat(() -> built.add(
-                            build(mesh, generation, accessor, batch, !full,
-                                    clientDelta, range, camera, world, clientLevel)));
-                    sections = built.getFirst();
-                } catch (Throwable e) {
-                    LitematicaFastMove.LOGGER.error("Failed to build mesh for placement '{}'", placement.getName(), e);
-                }
-                if (full) {
-                    collector.complete(sections);
-                } else if (sections != null) {
-                    onBuilt.accept(new PlacementMesh.BuiltPlacementBuffer(generation, buildOrigin, new HashSet<>(batch), sections));
-                }
-            });
+    static Vec3 cameraPosition() {
+        var client = Minecraft.getInstance();
+        var camera = client.gameRenderer.getMainCamera();
+        if (camera.isInitialized() && camera.entity() != null && camera.entity().level() == client.level) {
+            return camera.position();
         }
+        return client.player.position();
     }
 
-    private static final class FullBuild {
-        private final SchematicPlacement placement;
-        private final int generation;
-        private final BlockPos buildOrigin;
-        private final Consumer<PlacementMesh.BuiltPlacementBuffer> onBuilt;
-        private final List<PlacementMesh.CpuSection> sections = new ArrayList<>();
-        private final long start = System.nanoTime();
-        private int remaining;
-        private boolean failed;
-
-        FullBuild(SchematicPlacement placement, int generation, BlockPos buildOrigin, int batches, Consumer<PlacementMesh.BuiltPlacementBuffer> onBuilt) {
-            this.placement = placement;
-            this.generation = generation;
-            this.buildOrigin = buildOrigin;
-            this.remaining = batches;
-            this.onBuilt = onBuilt;
-        }
-
-        void complete(List<PlacementMesh.CpuSection> batch) {
-            synchronized (this) {
-                if (batch == null) {
-                    this.failed = true;
-                } else {
-                    this.sections.addAll(batch);
-                }
-                if (--this.remaining > 0) return;
+    static void submitBatch(PlacementMesh mesh, int generation, PlacementBlockAccessor accessor,
+                            List<Long> batch, BlockPos clientDelta, WorldSchematic world, ClientLevel clientLevel,
+                            Consumer<List<PlacementMesh.CpuSection>> onBuilt) {
+        var range = LayerRangeClip.snapshot();
+        var camera = cameraPosition();
+        BUILDER.execute(() -> {
+            List<PlacementMesh.CpuSection> sections = null;
+            try {
+                if (mesh.requestedGeneration != generation) return;
+                List<List<PlacementMesh.CpuSection>> built = new ArrayList<>(1);
+                SchematicExit.plainFormat(() -> built.add(
+                        build(mesh, generation, accessor, batch, clientDelta, range, camera, world, clientLevel)));
+                sections = built.getFirst();
+            } catch (Throwable e) {
+                LitematicaFastMove.LOGGER.error("Failed to build mesh for '{}'", accessor.placement.getName(), e);
+            } finally {
+                onBuilt.accept(sections);
             }
-
-            if (this.failed) {
-                this.sections.forEach(section -> section.layers().forEach(PlacementMesh.CpuLayer::free));
-                return;
-            }
-            LitematicaFastMove.LOGGER.debug("Built detached mesh for '{}' in {} ms ({} sections)",
-                    this.placement.getName(), (System.nanoTime() - this.start) / 1_000_000, this.sections.size());
-            this.onBuilt.accept(new PlacementMesh.BuiltPlacementBuffer(this.generation, this.buildOrigin, null, this.sections));
-        }
+        });
     }
 
-    private static List<Long> allSections(PlacementBlockAccessor accessor) {
-        BlockPos min = accessor.minPos;
-        BlockPos max = accessor.maxPos;
-        List<Long> keys = new ArrayList<>();
-        for (int sy = min.getY() >> 4; sy <= max.getY() >> 4; sy++) {
-            for (int sz = min.getZ() >> 4; sz <= max.getZ() >> 4; sz++) {
-                for (int sx = min.getX() >> 4; sx <= max.getX() >> 4; sx++) {
-                    keys.add(SectionPos.asLong(sx, sy, sz));
-                }
-            }
-        }
-        return keys;
-    }
-
-    private static double distanceSq(long key, BlockPos delta, Vec3 camera) {
-        double dx = (SectionPos.x(key) << 4) + 8 + delta.getX() - camera.x;
-        double dy = (SectionPos.y(key) << 4) + 8 + delta.getY() - camera.y;
-        double dz = (SectionPos.z(key) << 4) + 8 + delta.getZ() - camera.z;
-        return dx * dx + dy * dy + dz * dz;
-    }
-
-    private static List<List<Long>> partition(List<Long> keys, int size) {
-        List<List<Long>> batches = new ArrayList<>();
-        for (int i = 0; i < keys.size(); i += size) {
-            batches.add(new ArrayList<>(keys.subList(i, Math.min(keys.size(), i + size))));
-        }
-        return batches;
-    }
-
-    // emitEmpty：局部构建时空区段也要返回，用于清除旧网格
     private static List<PlacementMesh.CpuSection> build(PlacementMesh mesh, int generation, PlacementBlockAccessor accessor,
-                                                        List<Long> sectionKeys, boolean emitEmpty, BlockPos clientDelta,
+                                                        List<Long> sectionKeys, BlockPos clientDelta,
                                                         LayerRangeClip.Range range, Vec3 camera,
                                                         WorldSchematic world, ClientLevel clientLevel) {
         BlockPos min = accessor.minPos;
@@ -187,7 +107,7 @@ public final class MeshSectionBuilder {
         DetachedBlockView view = new DetachedBlockView(accessor, world, clientLevel);
         EnumMap<ChunkSectionLayer, ByteBufferBuilder> allocators = new EnumMap<>(ChunkSectionLayer.class);
         EnumMap<ChunkSectionLayer, BufferBuilder> builders = new EnumMap<>(ChunkSectionLayer.class);
-        ByteBufferBuilder sortAllocator = new ByteBufferBuilder(64 * 1024);
+
 
         Direction.Axis clipAxis = range != null ? range.axis() : null;
         int clipMin = Integer.MIN_VALUE, clipMax = Integer.MAX_VALUE;
@@ -202,7 +122,6 @@ public final class MeshSectionBuilder {
         blockRenderer.toggleAO(true);
         blockRenderer.toggleCulling(true);
         blockRenderer.reload();
-        blockRenderer.enableCache();
         FluidModelRendererSchematic fluidRenderer = new FluidModelRendererSchematic(
                 ((BlockModelCacheSchematicAccessor) BlockModelCacheSchematic.INSTANCE).litematicafastmove$fluidStateModelSet());
 
@@ -229,10 +148,14 @@ public final class MeshSectionBuilder {
                                 t.getDrawMode(), t.getVertexFormat())))
                 : null;
 
-        try {
+        // Copies are owned by this batch until it successfully returns them to the uploader.
+        List<ByteBuffer> owned = new ArrayList<>();
+        try (var sortAllocator = new ByteBufferBuilder(64 * 1024)) {
+            blockRenderer.enableCache();
             for (long key : sectionKeys) {
                 if (mesh.requestedGeneration != generation) {
-                    sections.forEach(s -> s.layers().forEach(PlacementMesh.CpuLayer::free));
+                    owned.forEach(MemoryUtil::memFree);
+                    owned.clear();
                     return null;
                 }
 
@@ -302,21 +225,22 @@ public final class MeshSectionBuilder {
                                     (float) (camera.y - sectionOrigin.getY() - clientDelta.getY()),
                                     (float) (camera.z - sectionOrigin.getZ() - clientDelta.getZ())));
                             if (sortState != null && meshData.indexBuffer() != null) {
-                                indices = copy(Objects.requireNonNull(meshData.indexBuffer()));
+                                indices = copy(owned, Objects.requireNonNull(meshData.indexBuffer()));
                             } else {
                                 sortState = null;
                             }
                         }
 
-                        ByteBuffer vertices = copy(meshData.vertexBuffer());
+                        ByteBuffer vertices = copy(owned, meshData.vertexBuffer());
                         layers.add(new PlacementMesh.CpuLayer(entry.getKey(), null, vertices,
                                 meshData.drawState().indexCount(), indices, sortState != null ? sortState.indexType() : null, sortState, hash(vertices)));
                         meshData.close();
                     }
+                    if (overlay != null) overlay.flushOutlines();
                     for (Map.Entry<OverlayRenderType, BufferBuilder> entry : overlayBuilders.entrySet()) {
                         MeshData meshData = entry.getValue().build();
                         if (meshData != null) {
-                            ByteBuffer vertices = copy(meshData.vertexBuffer());
+                            ByteBuffer vertices = copy(owned, meshData.vertexBuffer());
                             layers.add(new PlacementMesh.CpuLayer(null, entry.getKey(), vertices,
                                     meshData.drawState().indexCount(), null, null, null, hash(vertices)));
                             meshData.close();
@@ -329,16 +253,18 @@ public final class MeshSectionBuilder {
                     sortAllocator.clear();
                 }
 
-                // 局部构建时空区段也要返回，用于清除旧网格；有方块但被裁空的区段保留记录
-                if (hasBlocks || !layers.isEmpty() || emitEmpty) {
+                // The batch keys also cover empty sections, so applying it clears removed blocks.
+                if (hasBlocks || !layers.isEmpty()) {
                     sections.add(new PlacementMesh.CpuSection(key, sectionOrigin, hasBlocks, clientEmpty, clip, layers, blockEntities.toLongArray()));
                 }
             }
+        } catch (Throwable error) {
+            owned.forEach(MemoryUtil::memFree);
+            throw error;
         } finally {
             blockRenderer.disableCache();
             allocators.values().forEach(ByteBufferBuilder::close);
             overlayAllocators.values().forEach(ByteBufferBuilder::close);
-            sortAllocator.close();
         }
 
         return sections;
@@ -372,8 +298,9 @@ public final class MeshSectionBuilder {
                 VertexFormat.Mode.QUADS, l.vertexFormat()));
     }
 
-    private static ByteBuffer copy(ByteBuffer source) {
+    private static ByteBuffer copy(List<ByteBuffer> owned, ByteBuffer source) {
         ByteBuffer copy = MemoryUtil.memAlloc(source.remaining());
+        owned.add(copy);
         copy.put(source.duplicate());
         copy.flip();
         return copy;

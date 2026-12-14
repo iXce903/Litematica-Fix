@@ -67,12 +67,15 @@ public final class AsyncSchematicVerifier {
         private final Queue<ChunkResult> completed = new ConcurrentLinkedQueue<>();
         private final AtomicInteger running = new AtomicInteger();
         private volatile boolean cancelled;
+        private volatile boolean failed;
+
+        public boolean hasFailed() { return failed; }
 
         public Session(SchematicPlacement placement, IgnoreBlockRegistry ignoreBlockRegistry, Set<Pair<BlockState, BlockState>> ignoredMismatches) {
             this.placement = placement;
             this.accessor = new PlacementBlockAccessor(placement);
             this.rules = new Rules(
-                    Configs.Visuals.IGNORE_CROP_AGE.getBooleanValue(),
+                    ml.mypals.litematicafastmove.config.FastMoveConfig.ignoreCropAge(),
                     Configs.Visuals.IGNORE_EXISTING_FLUIDS.getBooleanValue(),
                     Configs.Generic.ENABLE_DIFFERENT_BLOCKS.getBooleanValue(),
                     ignoreBlockRegistry != null ? ignoreBlockRegistry : new IgnoreBlockRegistry(),
@@ -91,7 +94,8 @@ public final class AsyncSchematicVerifier {
                     if (!this.cancelled) {
                         this.completed.add(scan(pos, clientChunk, boxes, this.accessor, this.rules));
                     }
-                } catch (Exception e) {
+                } catch (Throwable e) {
+                    this.failed = true;
                     LitematicaFastMove.LOGGER.error("Failed to verify chunk {}", pos, e);
                 } finally {
                     this.running.decrementAndGet();

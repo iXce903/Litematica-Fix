@@ -3,8 +3,8 @@ package ml.mypals.litematicafastmove.mesh;
 import fi.dy.masa.litematica.data.DataManager;
 import fi.dy.masa.litematica.schematic.LitematicaSchematic;
 import fi.dy.masa.litematica.schematic.placement.SchematicPlacement;
+import fi.dy.masa.litematica.schematic.placement.SubRegionPlacement;
 import fi.dy.masa.litematica.world.SchematicWorldHandler;
-import fi.dy.masa.litematica.world.WorldSchematic;
 import ml.mypals.litematicafastmove.access.PlacementBlockAccessor;
 import ml.mypals.litematicafastmove.config.FastMoveConfig;
 import ml.mypals.litematicafastmove.sync.MoveInterpolator;
@@ -26,10 +26,14 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 public final class PlacementMeshManager {
     private static final Map<SchematicPlacement, PlacementMesh> MESHES = new ConcurrentHashMap<>();
+    private static final Set<SchematicPlacement> FAILED = ConcurrentHashMap.newKeySet();
     private static final Set<Long> DIRTY_CHUNKS = ConcurrentHashMap.newKeySet();
     private static final Set<Long> DIRTY_BLOCKS = ConcurrentHashMap.newKeySet();
     private static final Set<Long> DIRTY_SCHEMATIC_BLOCKS = ConcurrentHashMap.newKeySet();
     private static final Set<SchematicPlacement> DIRTY_PLACEMENTS = ConcurrentHashMap.newKeySet();
+    private static final int PREFETCH = 3 * 16;
+    private static final int RETAIN = 6 * 16;
+    private static final int EVICT_AFTER_CHECKS = 8;
     private static final AtomicInteger GENERATION = new AtomicInteger();
 
 
@@ -40,45 +44,73 @@ public final class PlacementMeshManager {
     }
 
     public static boolean isDetached(SchematicPlacement placement) {
-        return FastMoveConfig.isRenderTakenOver(placement);
+        return placement != null && !FAILED.contains(placement) && FastMoveConfig.isRenderTakenOver(placement);
+    }
+
+    // Keep the upstream renderer in charge until removal, world change or a fresh toggle.
+    static void fallback(SchematicPlacement placement) {
+        FAILED.add(placement);
+        dispose(placement);
+        var manager = DataManager.getSchematicPlacementManager();
+        ((ml.mypals.litematicafastmove.sync.IFastMoveManager) manager).litematicafastmove$commit(placement);
+        manager.markChunksForRebuild(placement);
+        ml.mypals.litematicafastmove.LitematicaFastMove.LOGGER.warn(
+                "Repeated mesh failure, using Litematica for {}", placement.getName());
+    }
+
+    public static void remove(SchematicPlacement placement) {
+        FAILED.remove(placement);
+        dispose(placement);
+    }
+
+    private static boolean withinReach(SchematicPlacement placement, int margin) {
+        var client = Minecraft.getInstance();
+        if (client.level == null || client.player == null || client.player.level() != client.level
+                || !placement.isEnabled() || !placement.isRenderingEnabled()) return false;
+        var camera = MeshSectionBuilder.cameraPosition();
+        // Use the nearest point of each transformed region: an origin can be kilometres
+        // away even when the player stands inside the build. Include block entity range.
+        int radius = (client.options.getEffectiveRenderDistance() + 2) * 16 + margin;
+        for (var box : placement.getSubRegionBoxes(SubRegionPlacement.RequiredEnabled.PLACEMENT_ENABLED).values()) {
+            BlockPos a = box.getPos1(), b = box.getPos2();
+            if (a == null || b == null) continue;
+            double dx = Math.max(0, Math.max(Math.min(a.getX(), b.getX()) - camera.x,
+                    camera.x - Math.max(a.getX(), b.getX()) - 1));
+            double dz = Math.max(0, Math.max(Math.min(a.getZ(), b.getZ()) - camera.z,
+                    camera.z - Math.max(a.getZ(), b.getZ()) - 1));
+            if (dx * dx + dz * dz <= (double) radius * radius) return true;
+        }
+        return false;
     }
 
     public static void requestBuild(SchematicPlacement placement) {
         if (placement == null) return;
-        if (!FastMoveConfig.isFastMoveEnabled() || !isDetached(placement)) {
+        var client = Minecraft.getInstance();
+        if (!client.isSameThread()) {
+            client.execute(() -> {
+                if (DataManager.getSchematicPlacementManager().getAllSchematicsPlacements().contains(placement))
+                    requestBuild(placement);
+            });
+            return;
+        }
+        if (!isDetached(placement) || !withinReach(placement, PREFETCH)) {
             dispose(placement);
             return;
         }
-
-        WorldSchematic world = SchematicWorldHandler.getSchematicWorld();
-        ClientLevel clientLevel = Minecraft.getInstance().level;
-        if (world == null || clientLevel == null) return; // 由 tick() 稍后重试
+        if (SchematicWorldHandler.getSchematicWorld() == null) return;
 
         PlacementMesh mesh = MESHES.computeIfAbsent(placement, p -> new PlacementMesh());
-        int generation = GENERATION.incrementAndGet();
-        PlacementBlockAccessor accessor = new PlacementBlockAccessor(placement);
-        BlockPos buildOrigin = placement.getOrigin();
-
-        mesh.targetAccessor = accessor;
-        mesh.targetBuildOrigin = buildOrigin;
-        mesh.requestedGeneration = generation;
-
-        MeshSectionBuilder.submit(placement, mesh, generation, accessor, buildOrigin, null, BlockPos.ZERO, world, clientLevel,
-                built -> MeshUploader.enqueueBuilt(mesh, built));
-        MeshDebugGizmos.fullBuild(accessor, BlockPos.ZERO, false);
+        mesh.requestedGeneration = GENERATION.incrementAndGet();
+        mesh.cancelUploads();
+        mesh.targetAccessor = new PlacementBlockAccessor(placement);
+        mesh.targetBuildOrigin = placement.getOrigin();
+        mesh.builds = new MeshBuildQueue(mesh);
+        MeshDebugGizmos.fullBuild(mesh.targetAccessor, BlockPos.ZERO, false);
     }
 
     static void requestPartialBuild(SchematicPlacement placement, PlacementMesh mesh, Set<Long> keys) {
-        WorldSchematic world = SchematicWorldHandler.getSchematicWorld();
-        ClientLevel clientLevel = Minecraft.getInstance().level;
-        PlacementBlockAccessor accessor = mesh.targetAccessor;
-        BlockPos buildOrigin = mesh.targetBuildOrigin;
-        if (world == null || clientLevel == null || accessor == null || buildOrigin == null) return;
-
-        BlockPos clientDelta = placement.getOrigin().subtract(buildOrigin);
-        MeshSectionBuilder.submit(placement, mesh, mesh.requestedGeneration, accessor, buildOrigin, keys, clientDelta, world, clientLevel,
-                built -> MeshUploader.enqueueBuilt(mesh, built));
-        MeshDebugGizmos.sectionsQueued(accessor, keys, clientDelta);
+        mesh.builds.invalidate(keys);
+        MeshDebugGizmos.sectionsQueued(mesh.targetAccessor, keys, placement.getOrigin().subtract(mesh.targetBuildOrigin));
     }
 
     public static void rebuildAll() {
@@ -105,6 +137,11 @@ public final class PlacementMeshManager {
     }
 
     public static void disposeAll() {
+        FAILED.clear();
+        DIRTY_PLACEMENTS.clear();
+        DIRTY_CHUNKS.clear();
+        DIRTY_BLOCKS.clear();
+        DIRTY_SCHEMATIC_BLOCKS.clear();
         for (SchematicPlacement placement : new ArrayList<>(MESHES.keySet())) {
             dispose(placement);
         }
@@ -119,6 +156,7 @@ public final class PlacementMeshManager {
         if (manager == null) return;
 
         Collection<SchematicPlacement> all = manager.getAllSchematicsPlacements();
+        FAILED.removeIf(placement -> !all.contains(placement));
         for (SchematicPlacement placement : new ArrayList<>(MESHES.keySet())) {
             if (!all.contains(placement)) {
                 dispose(placement);
@@ -131,11 +169,15 @@ public final class PlacementMeshManager {
         }
 
         for (SchematicPlacement placement : all) {
-            boolean detached = isDetached(placement);
-            boolean hasMesh = MESHES.containsKey(placement);
-            if (detached && !hasMesh) {
-                requestBuild(placement);
-            } else if (!detached && hasMesh) {
+            var mesh = MESHES.get(placement);
+            if (!placement.isEnabled() || !placement.isRenderingEnabled() || !isDetached(placement)) {
+                if (mesh != null) dispose(placement);
+            } else if (mesh == null) {
+                if (withinReach(placement, PREFETCH)) requestBuild(placement);
+            } else if (withinReach(placement, RETAIN)) {
+                mesh.builds.distantChecks = 0;
+                mesh.builds.refresh(mesh);
+            } else if (++mesh.builds.distantChecks >= EVICT_AFTER_CHECKS) {
                 dispose(placement);
             }
         }
@@ -196,7 +238,7 @@ public final class PlacementMeshManager {
             if (accessor == null || buildOrigin == null) continue;
 
             BlockPos delta = placement.getOrigin().subtract(buildOrigin);
-            Set<Long> keys = placements.contains(placement) ? allSections(accessor) : new HashSet<>();
+            Set<Long> keys = placements.contains(placement) ? mesh.builds.residentCopy() : new HashSet<>();
             addSectionsInChunks(accessor, chunks, delta, keys);
             addSectionsAroundBlocks(accessor, blocks, delta, keys);
             skipStillEmptySections(mesh, accessor, keys, delta);
@@ -214,14 +256,22 @@ public final class PlacementMeshManager {
         return drained;
     }
 
-    private static Set<Long> allSections(PlacementBlockAccessor accessor) {
-        BlockPos min = accessor.minPos;
-        BlockPos max = accessor.maxPos;
+    static Set<Long> nearSections(PlacementBlockAccessor accessor, SectionWindow window) {
         Set<Long> keys = new HashSet<>();
-        for (int sx = min.getX() >> 4; sx <= max.getX() >> 4; sx++) {
-            for (int sz = min.getZ() >> 4; sz <= max.getZ() >> 4; sz++) {
-                for (int sy = min.getY() >> 4; sy <= max.getY() >> 4; sy++) {
-                    keys.add(SectionPos.asLong(sx, sy, sz));
+        BlockPos delta = accessor.placement.getOrigin().subtract(accessor.origin);
+        for (var box : accessor.placement.getSubRegionBoxes(SubRegionPlacement.RequiredEnabled.PLACEMENT_ENABLED).values()) {
+            if (box.getPos1() == null || box.getPos2() == null) continue;
+            BlockPos a = box.getPos1().subtract(delta), b = box.getPos2().subtract(delta);
+            int minX = Math.max(Math.min(a.getX(), b.getX()) >> 4, window.x() - window.radius());
+            int maxX = Math.min(Math.max(a.getX(), b.getX()) >> 4, window.x() + window.radius());
+            int minZ = Math.max(Math.min(a.getZ(), b.getZ()) >> 4, window.z() - window.radius());
+            int maxZ = Math.min(Math.max(a.getZ(), b.getZ()) >> 4, window.z() + window.radius());
+            for (int sx = minX; sx <= maxX; sx++) {
+                for (int sz = minZ; sz <= maxZ; sz++) {
+                    if (!window.includes(sx, sz, 0)) continue;
+                    for (int sy = Math.min(a.getY(), b.getY()) >> 4; sy <= Math.max(a.getY(), b.getY()) >> 4; sy++) {
+                        keys.add(SectionPos.asLong(sx, sy, sz));
+                    }
                 }
             }
         }
@@ -279,7 +329,7 @@ public final class PlacementMeshManager {
      * 重建结果完全相同 (例如在空中挪动投影选位置)，不必重建
      */
     private static void skipStillEmptySections(PlacementMesh mesh, PlacementBlockAccessor accessor, Set<Long> keys, BlockPos delta) {
-        if (keys.isEmpty() || mesh.uploadingFull != null || !mesh.deferredPartials.isEmpty() || !mesh.uploadingPartials.isEmpty() ||
+        if (keys.isEmpty() || mesh.uploadingFull != null || !mesh.uploadingPartials.isEmpty() ||
             mesh.activeBuildOrigin == null || !mesh.activeBuildOrigin.equals(mesh.targetBuildOrigin)) return;
 
         ClientLevel clientLevel = Minecraft.getInstance().level;
@@ -289,7 +339,7 @@ public final class PlacementMeshManager {
         keys.removeIf(key -> {
             PlacementMesh.GpuSection section = mesh.active.get(key);
             boolean wasEmpty = section == null || section.clientEmpty();
-            boolean skip = wasEmpty && ClientRegions.isSectionEmpty(clientLevel, accessor.minPos, accessor.maxPos, key, delta);
+            boolean skip = !mesh.builds.isBuilding(key) && wasEmpty && ClientRegions.isSectionEmpty(clientLevel, accessor.minPos, accessor.maxPos, key, delta);
             if (skip) skipped.add(key);
             return skip;
         });

@@ -5,11 +5,11 @@ def cold = scenario == 'cold'
 def patched = scenario in ['patched', 'cold', 'disabled']
 def dedicated = providers.gradleProperty('dedicated').isPresent()
 def runId = providers.gradleProperty('runId').get()
-def testRoot = providers.gradleProperty('testRoot').orElse('D:/Minecraft-Test/Litematica-Fix/26.x').get()
+def testRoot = providers.gradleProperty('testRoot').orElse(file('../.local').absolutePath).get()
 def deps = file("${testRoot}/dependencies")
 def exchange = file("${testRoot}/exchange/${game}/${runId}")
 def clientDir = "${testRoot}/clients/${game}/${runId}"
-def serverDir = providers.gradleProperty('serverDirectory').orElse('D:/Minecraft-Test/Litematica-Fix/investigation/servux-probe/run-dedicated').get()
+def serverDir = providers.gradleProperty('serverDirectory').orElse("${testRoot}/server").get()
 def target = new Properties()
 file("../versions/${game}/gradle.properties").withInputStream { target.load(it) }
 
@@ -29,7 +29,7 @@ dependencies {
         if (game == '26.3') runtimeOnly files(new File(deps, 'fabric-api-0.168.0+26.3.jar'))
     } else if (patched) {
         runtimeOnly "net.fabricmc.fabric-api:fabric-api:${target.fabricApi}"
-        runtimeOnly files("../dist/litematica-fix-0.3.0+mc${game}.jar")
+        runtimeOnly files("../dist/litematica-fix-0.7.0+mc${game}.jar")
     }
 }
 java { sourceCompatibility = targetCompatibility = JavaVersion.VERSION_25 }
@@ -38,12 +38,14 @@ loom.runs {
     client {
         runDir clientDir
         programArgs '--username', 'TestGuest'
+        vmArg "-Dprobe.retry=" + project.hasProperty('retryHandshake')
         vmArg "-Dprobe.cold=${cold}"
         vmArg "-Dprobe.expectFix=${patched && scenario != 'disabled'}"
         vmArg "-Dprobe.fixture=" + file('fixtures/entities-and-container-4440.litematic').absolutePath
     }
     server {
         server()
+        vmArg '-Dprobe.localDedicated=true'
         runDir serverDir
         programArgs 'nogui', '--world', "fix002-${game}-${runId}"
     }

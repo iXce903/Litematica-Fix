@@ -2,7 +2,7 @@ import java.security.MessageDigest
 plugins { id 'net.fabricmc.fabric-loom' }
 
 def game = project.name
-version = "0.3.0+mc${game}"
+version = "0.7.0+mc${game}"
 group = 'litematica.fix'
 base.archivesName = 'litematica-fix'
 sourceSets.main {

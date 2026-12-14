@@ -1,4 +1,11 @@
 {
+  "litematica_fix.load.placement_failed": "Loaded %s but could not finish auto-placement. Check the placement list.",
+  "litematica_fix.load.start": "Loading %s in the background. You can close this screen.",
+  "litematica_fix.load.busy": "Still loading %s. Wait for it to finish.",
+  "litematica_fix.config.shortcut": "Open settings: %s",
+  "litematica_fix.config.record": "Press keys · Esc to cancel",
+  "litematica_fix.config.reserved": "Reserved key · Try another",
+  "litematica_fix.config.reset": "Reset",
   "litematica_fix.config.fixServuxPasteRouting": "Keep Servux paste available without entity sync",
   "litematica_fix.config.save_error": "Could not save the configuration.",
   "litematica_fix.config.entityPreview": "Entity preview fix",

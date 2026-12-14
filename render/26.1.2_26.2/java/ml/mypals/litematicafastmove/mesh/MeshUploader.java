@@ -17,8 +17,6 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 
 
 final class MeshUploader {
-    private record Completed(PlacementMesh mesh, PlacementMesh.BuiltPlacementBuffer buffer) {}
-
     private static final class Budget {
         long bytes = FastMoveConfig.uploadBytesPerFrame();
         final long deadline = System.nanoTime() + (long) (FastMoveConfig.UPLOAD_MILLIS_PER_FRAME.getDoubleValue() * 1_000_000L);
@@ -29,14 +27,9 @@ final class MeshUploader {
         }
     }
 
-    private static final Queue<Completed> COMPLETED = new ConcurrentLinkedQueue<>();
     private static final Queue<PlacementMesh> TO_CLOSE = new ConcurrentLinkedQueue<>();
 
     private MeshUploader() {}
-
-    static void enqueueBuilt(PlacementMesh mesh, PlacementMesh.BuiltPlacementBuffer buffer) {
-        COMPLETED.add(new Completed(mesh, buffer));
-    }
 
     static void enqueueClose(PlacementMesh mesh) {
         TO_CLOSE.add(mesh);
@@ -48,11 +41,7 @@ final class MeshUploader {
             closing.close();
         }
 
-        Completed completed;
-        while ((completed = COMPLETED.poll()) != null) {
-            accept(completed.mesh(), completed.buffer());
-        }
-
+        MeshBuildQueue.pump();
         Budget budget = new Budget();
         Set<Long> blockEntityChunks = new HashSet<>();
 
@@ -65,6 +54,9 @@ final class MeshUploader {
             if (full != null) {
                 upload(mesh, full, budget);
                 if (!full.isFullyUploaded()) continue;
+                full.pending.clear();
+                full.nextToUpload = 0;
+                if (!mesh.builds.initialComplete()) continue;
                 activateFull(placement, mesh, full, blockEntityChunks);
                 MeshDebugGizmos.fullBuild(mesh.targetAccessor, placement.getOrigin().subtract(full.buildOrigin), true);
             }
@@ -84,21 +76,6 @@ final class MeshUploader {
         TranslucentSorter.applyResorted();
     }
 
-    private static void accept(PlacementMesh mesh, PlacementMesh.BuiltPlacementBuffer buffer) {
-        if (buffer.generation != mesh.requestedGeneration) {
-            buffer.discard();
-        } else if (buffer.isFull()) {
-            if (mesh.uploadingFull != null) {
-                mesh.uploadingFull.discard();
-            }
-            mesh.uploadingFull = buffer;
-        } else if (mesh.uploadingFull == null && mesh.activeGeneration == buffer.generation) {
-            mesh.uploadingPartials.add(buffer);
-        } else {
-            mesh.deferredPartials.add(buffer);
-        }
-    }
-
     private static void activateFull(SchematicPlacement placement, PlacementMesh mesh, PlacementMesh.BuiltPlacementBuffer full,
                                      Set<Long> blockEntityChunks) {
         LitematicaFastMove.LOGGER.debug("Detached placement mesh ready: {} sections (generation {})",
@@ -116,17 +93,6 @@ final class MeshUploader {
         mesh.activeBuildOrigin = full.buildOrigin;
         mesh.uploadingFull = null;
         PlacementBlockEntities.replace(placement, mesh, full, blockEntityChunks);
-
-        mesh.uploadingPartials.forEach(PlacementMesh.BuiltPlacementBuffer::discard);
-        mesh.uploadingPartials.clear();
-        for (PlacementMesh.BuiltPlacementBuffer partial : mesh.deferredPartials) {
-            if (partial.generation == mesh.activeGeneration) {
-                mesh.uploadingPartials.add(partial);
-            } else {
-                partial.discard();
-            }
-        }
-        mesh.deferredPartials.clear();
     }
 
     private static void applyPartial(PlacementMesh mesh, PlacementMesh.BuiltPlacementBuffer partial) {

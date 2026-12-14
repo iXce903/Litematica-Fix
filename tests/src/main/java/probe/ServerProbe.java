@@ -21,6 +21,9 @@ abstract class ServerProbe {
     @Inject(method = "tickServer", at = @At("TAIL"))
     private void verify(BooleanSupplier budget, CallbackInfo ci) throws Exception {
         var server = (MinecraftServer) (Object) this;
+        if (!Boolean.getBoolean("probe.localDedicated") || !server.isDedicatedServer()) return;
+        if (!"127.0.0.1".equals(server.getLocalIp()) || server.getPort() != 25936)
+            throw new IllegalStateException("Unexpected test server address");
         var ready = EXCHANGE.resolve("ready");
         if (!Files.exists(ready)) Files.writeString(ready, "ready");
         var guest = server.getPlayerList().getPlayerByName("TestGuest");

@@ -9,3 +9,29 @@ tasks.register('buildAndCollect', Copy) {
     }
     into layout.projectDirectory.dir('dist')
 }
+
+// Independent Java checks share no Minecraft runtime or game directory.
+def offlineClasses = layout.buildDirectory.dir('offline-checks')
+def compileChecks = tasks.register('compileOfflineChecks', JavaCompile) {
+    source files('src/main/java/litematica/fix/SchematicFiles.java',
+            'src/main/java/litematica/fix/SchematicInput.java',
+            'render/common/java/ml/mypals/litematicafastmove/mesh/CubeOutlineBatch.java',
+            'render/common/java/ml/mypals/litematicafastmove/mesh/SectionWindow.java',
+            'tests/SectionWindowTest.java', 'tests/SchematicFilesTest.java', 'tests/CubeOutlineTest.java')
+    sourceCompatibility = targetCompatibility = '25'
+    classpath = files()
+    destinationDirectory = offlineClasses
+    options.encoding = 'UTF-8'
+}
+def checks = ['litematica.fix.SchematicFilesTest', 'ml.mypals.litematicafastmove.mesh.CubeOutlineTest',
+              'ml.mypals.litematicafastmove.mesh.SectionWindowTest'].collect { name ->
+    tasks.register(name.tokenize('.').last(), JavaExec) {
+        dependsOn compileChecks
+        classpath = files(offlineClasses)
+        mainClass = name
+        enableAssertions = true
+    }
+}
+subprojects {
+    plugins.withId('java') { tasks.named('check') { dependsOn checks } }
+}

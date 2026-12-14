@@ -56,6 +56,15 @@ abstract class ClientProbe {
                 }
                 paste(client, origin);
             }
+            if (COLD && EXPECT_FIX && Boolean.getBoolean("probe.retry")) {
+                var data = EntityDataManager.getInstance();
+                var capability = Class.forName("litematica.fix.ServuxPasteCapability")
+                        .getMethod("litematicaFix$canPasteWithServux");
+                if (!Boolean.TRUE.equals(capability.invoke(data))) throw new AssertionError("Cold handshake missing");
+                data.onPacketFailure();
+                if (Boolean.TRUE.equals(capability.invoke(data))) throw new AssertionError("Failure not noticed");
+                System.out.println("FIX002_PROBE simulated packet failure after handshake");
+            }
             stage = 2;
             ticks = 0;
         } else if (stage == 2 && ++ticks >= 100) {
@@ -64,6 +73,13 @@ abstract class ClientProbe {
             ticks = 0;
         } else if (stage == 3 && ++ticks >= 60) {
             if (EntityDataManager.getInstance().hasServuxServer()) throw new AssertionError("Entity sync still active");
+            if (COLD && EXPECT_FIX && Boolean.getBoolean("probe.retry")) {
+                var capability = Class.forName("litematica.fix.ServuxPasteCapability")
+                        .getMethod("litematicaFix$canPasteWithServux");
+                if (!Boolean.TRUE.equals(capability.invoke(EntityDataManager.getInstance())))
+                    throw new AssertionError("No handshake after failure");
+                System.out.println("FIX002_PROBE metadata recovered before paste");
+            }
             paste(client, origin.above(8));
             stage = 4;
             ticks = 0;

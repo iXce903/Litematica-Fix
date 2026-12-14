@@ -106,10 +106,6 @@ final class PlacementMesh {
             this.pending = pending;
         }
 
-        boolean isFull() {
-            return this.keys == null;
-        }
-
         boolean isFullyUploaded() {
             return this.nextToUpload >= this.pending.size();
         }
@@ -138,7 +134,7 @@ final class PlacementMesh {
     int activeGeneration;
     BlockPos activeBuildOrigin;
     BuiltPlacementBuffer uploadingFull;
-    final List<BuiltPlacementBuffer> deferredPartials = new ArrayList<>();
+    MeshBuildQueue builds;
     final ArrayDeque<BuiltPlacementBuffer> uploadingPartials = new ArrayDeque<>();
     final Set<Long> clipRebuildPending = new HashSet<>();
 
@@ -146,15 +142,17 @@ final class PlacementMesh {
         this.active.values().forEach(GpuSection::close);
         this.active.clear();
         visibility.clear();
+        this.blockEntities.clear();
+        cancelUploads();
+    }
+
+    void cancelUploads() {
         if (this.uploadingFull != null) {
             this.uploadingFull.discard();
             this.uploadingFull = null;
         }
-        this.deferredPartials.forEach(BuiltPlacementBuffer::discard);
-        this.deferredPartials.clear();
         this.uploadingPartials.forEach(BuiltPlacementBuffer::discard);
         this.uploadingPartials.clear();
         this.clipRebuildPending.clear();
-        this.blockEntities.clear();
     }
 }
