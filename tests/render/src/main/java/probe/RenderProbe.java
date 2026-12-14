@@ -43,6 +43,7 @@ abstract class RenderProbe {
 
     @Inject(method = "runTick", at = @At("HEAD"))
     private void benchmark(boolean tick, CallbackInfo ci) throws Exception {
+        if (dimensionChecks != null) dimensionChecks.frame((Minecraft)(Object)this);
         if (conversionChecks != null) conversionChecks.frame();
         if (phase != 21) return;
         int limit = ((Minecraft)(Object)this).getFramerateLimitTracker().getFramerateLimit();

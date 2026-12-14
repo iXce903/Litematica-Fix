@@ -13,6 +13,16 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+@Mixin(net.minecraft.client.renderer.chunk.SectionRenderDispatcher.RenderSection.class)
+abstract class FadeTimer {
+    @Inject(method = "getVisibility(JJ)F", at = @At("RETURN"), require = 0)
+    private void observeFade(CallbackInfoReturnable<Float> ci) {
+        if (!DimensionChecks.exploring) return;
+        float visibility = ci.getReturnValueF();
+        if (visibility > 0 && visibility < 1) DimensionChecks.fading = true;
+    }
+}
+
 @Mixin(ServerPlayer.class)
 abstract class ServerTeleportTimer {
     @Inject(method = "teleportTo(Lnet/minecraft/server/level/ServerLevel;DDDLjava/util/Set;FFZ)Z", at = @At("HEAD"))

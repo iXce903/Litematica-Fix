@@ -28,6 +28,7 @@ public final class FixConfigScreen extends GuiBase {
     private boolean entities = LitematicaFix.entityPreview();
     private boolean iris = LitematicaFix.shaderSetting();
     private boolean fast = FastMoveConfig.isFastMoveEnabled();
+    private boolean fastDimension = FastMoveConfig.FAST_DIMENSION.getBooleanValue();
     private boolean smooth = FastMoveConfig.MOVE_SMOOTHING_MS.getDoubleValue() > 0;
     private boolean parallel = FastMoveConfig.MESH_BUILDER_THREADS.getIntegerValue() != 1;
     private int delay = FastMoveConfig.COMMIT_DELAY_MS.getIntegerValue();
@@ -82,6 +83,7 @@ public final class FixConfigScreen extends GuiBase {
                     values[5] = v;
                     rebuildWidgets();
                 }));
+        if (FastMoveConfig.SUPPORTS_FAST_DIMENSION) toggle("fastDimension", fastDimension, y + 154, v -> fastDimension = v);
     }
 
     public FixConfigScreen(Screen parent) {
@@ -119,8 +121,8 @@ public final class FixConfigScreen extends GuiBase {
         candidate = null;
         addConfigSwitcher();
         int x = width / 2 - 150;
-        int y = height / 2 - (performance ? 80 : 92);
-        int footer = y + (performance ? 158 : 180);
+        int y = height / 2 - (performance && !FastMoveConfig.SUPPORTS_FAST_DIMENSION ? 80 : 92);
+        int footer = y + (performance && !FastMoveConfig.SUPPORTS_FAST_DIMENSION ? 158 : 180);
         addRenderableWidget(Button.builder(label(performance ? "general" : "performance"), b -> {
             performance = !performance;
             rebuildWidgets();
@@ -264,6 +266,10 @@ public final class FixConfigScreen extends GuiBase {
                 OPTIONS.get(i).setIntegerValue(values[i]);
                 changed = true;
             }
+        }
+        if (FastMoveConfig.SUPPORTS_FAST_DIMENSION && fastDimension != FastMoveConfig.FAST_DIMENSION.getBooleanValue()) {
+            FastMoveConfig.FAST_DIMENSION.setBooleanValue(fastDimension);
+            changed = true;
         }
         if (changed) Configs.saveToFile();
         return true;

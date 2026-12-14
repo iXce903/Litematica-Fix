@@ -1,4 +1,8 @@
 {
+  "litematicafastmove.config.name.fastDimension": "fastDimension",
+  "litematicafastmove.config.prettyName.fastDimension": "Fast dimension changes",
+  "litematicafastmove.config.comment.fastDimension": "Show sections uploaded during dimension changes immediately. Keep normal exploration fades.",
+
   "litematicafastmove.config.category": "--- Litematica Fast Move ---",
   "litematicafastmove.config.name.fastMoveEnabled": "fastMoveEnabled",
   "litematicafastmove.config.prettyName.fastMoveEnabled": "Fast Move: Enabled",

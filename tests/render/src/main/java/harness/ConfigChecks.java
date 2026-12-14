@@ -63,7 +63,9 @@ public final class ConfigChecks {
         if (!(current instanceof GuiBase gui)) throw new AssertionError("Expected " + id + ", got " + current);
         var info = Registry.CONFIG_SCREEN.getModInfoFromConfigScreen(gui.getClass());
         if (info == null || !id.equals(info.modId())) throw new AssertionError(id + " != " + info);
-        if (FIX.equals(id) && gui.children().size() != 9 && gui.children().size() != 11)
+        int performanceControls = net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer("minecraft")
+                .orElseThrow().getMetadata().getVersion().getFriendlyString().equals("26.3") ? 10 : 9;
+        if (FIX.equals(id) && gui.children().size() != performanceControls && gui.children().size() != 11)
             throw new AssertionError("Controls: " + gui.children().size());
     }
 
@@ -78,6 +80,15 @@ public final class ConfigChecks {
         var target = screen();
         target.mouseClicked(event, false);
         if (target == screen()) target.mouseReleased(event);
+    }
+
+    private void checkDimensionToggle(boolean expected) throws Exception {
+        if (screen().children().size() != 10) return;
+        var field = screen().getClass().getDeclaredField("fastDimension");
+        field.setAccessible(true);
+        if (field.getBoolean(screen()) != expected) throw new AssertionError("Unexpected dimension setting");
+        control(9);
+        if (field.getBoolean(screen()) == expected) throw new AssertionError("Dimension toggle failed");
     }
 
     private void control(int index) {
@@ -145,6 +156,7 @@ public final class ConfigChecks {
                 expect(FIX);
                 control(2);
                 expect(FIX);
+                checkDimensionToggle(false);
             }
             case 13 -> { TestClient.capture(mc); dropdown(); }
             case 17 -> TestClient.capture(mc);
@@ -164,6 +176,7 @@ public final class ConfigChecks {
                 if (!preset.getMessage().getString().contains(
                         net.minecraft.network.chat.Component.translatable("litematica_fix.config.profile1").getString()))
                     throw new AssertionError("Preset lost on switch");
+                checkDimensionToggle(true);
                 // Restore the original profile via real button clicks.
                 for (int i = 0; i < 3; i++) control(2);
                 control(1);

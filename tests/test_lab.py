@@ -36,6 +36,19 @@ class LabTests(unittest.TestCase):
                 lab.wait(proc, time.monotonic())
         self.assertFalse(proc.is_running())
 
+    def test_dimension_controls(self):
+        fields = 'command delivery handler load read create add packets terrain close gc'.split()
+        rest = ' '.join(f'{key}=1.00' for key in fields)
+        rows = [f'DIM sample={i} grid={1-i%2} total={i or 999} {rest} section=-1.00' for i in range(11)]
+        results = lab.dimension_metrics('\n'.join(rows))
+        self.assertEqual(5, results['empty.total_ms'])
+        self.assertEqual(6, results['grid.total_ms'])
+        self.assertNotIn('grid.section_ms', results)
+        with self.assertRaises(RuntimeError):
+            lab.dimension_metrics('\n'.join(rows[:-1]))
+        with self.assertRaises(RuntimeError):
+            lab.dimension_metrics('\n'.join(rows).replace('grid=0', 'grid=1'))
+
     def test_timings(self):
         stats = lab.metrics('DIM sample=0 grid=1 total=999\nDIM sample=1 grid=0 total=22\n'
                             'DIM sample=2 grid=1 total=300\nDIM sample=4 grid=1 total=400\n'

@@ -64,7 +64,11 @@ public class FastMoveConfig {
         return chunks == 0 || (chunks > 0 && x * x + z * z <= 256.0 * chunks * chunks);
     }
 
-    public static final ImmutableList<IConfigBase> OPTIONS = ImmutableList.of(
+    public static final boolean SUPPORTS_FAST_DIMENSION = net.fabricmc.loader.api.FabricLoader.getInstance()
+            .getModContainer("minecraft").orElseThrow().getMetadata().getVersion().getFriendlyString().equals("26.3");
+    public static final ConfigBoolean FAST_DIMENSION = new ConfigBoolean("fastDimension", false, "").apply(KEY);
+
+    public static final ImmutableList<IConfigBase> OPTIONS = ImmutableList.<IConfigBase>builder().add(
             BLOCKS, LINES, FACES, ENTITIES, TILES, SORT_MODE,
             ENABLE_FAST_MOVE,
             TAKEOVER_ALL_PLACEMENTS,
@@ -84,7 +88,7 @@ public class FastMoveConfig {
             VERIFIER_THREADS,
             DEBUG_GIZMOS,
             DEBUG_GIZMO_MILLIS
-    );
+    ).addAll(SUPPORTS_FAST_DIMENSION ? ImmutableList.of(FAST_DIMENSION) : ImmutableList.<IConfigBase>of()).build();
 
     static {
         // 接管范围变化：Litematica 的区块网格要重新包含 / 排除这些投影，独立网格随之重建

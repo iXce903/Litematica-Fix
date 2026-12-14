@@ -31,6 +31,11 @@ python -B tests/lab.py bench --game 26.3 --offline
 | `ui` | TF、改键、设置与模组切换。首次成功退出后保存该版本的基准世界。 |
 | `render` | 开启光影，在同一个客户端检查渲染、连续移动及设置。模型姿势和画面质量仍需人工检查，需留图时使用下方独立探针命令。 |
 | `load` | 一次启动依次测跨维度、分区、重复放置、文件转换与取消。 |
+| `dimension` | 使用默认画面设置，单独测跨维度。 |
+| `dimension-base` | 保留 Litematica 和前置，移除 Litematica-Fix，使用默认画面设置。 |
+| `dimension-fast` | 仅 26.3。通过配置保存路径启用快速跨维度，保留原版淡入设置。 |
+| `dimension-visual` | 仅 26.3。开启快速跨维度并俯视地形，检查主世界和下界空场、远处投影各 10 帧以及同维度探索淡入。需安装 Pillow。 |
+| `dimension-no-fade` | 保留补丁，仅将隔离实例的区块淡入时长设为 0。 |
 | `bench` | 固定 854 × 480、视距 10 和观察位置，在一次启动内采样两档画质。 |
 | `server` | 26.1.2 和 26.2 切换同步后粘贴，26.3 进服前关闭同步并模拟握手失败。 |
 | `full` | 顺序运行 render、load、bench、server，设置测试已包含在 render 中。 |
@@ -111,6 +116,21 @@ foreach ($game in '26.3','26.2','26.1.2') {
 检查 `CONVERT PASS`。探针调用实际加载按钮的监听器两次，第三次调用同步接口。对比同一游戏版本的 `sha` 和 `palette`，前者按字段名排序后计算，保留列表顺序、数值类型、方块数组和方块实体坐标。`raw` 保留原始写出顺序。新版还会改动第一次加载出的内存数据，验证后续读取未受影响，再检查重复点击、关闭界面、创建放置和远处跨维度恢复。
 
 ## 0.5.1 跨维度分段计时
+
+统一入口可独立运行以下对照。每次恢复同一版本的模板，使用 `grid-256.litematic`，预热一次后交替测 5 次空场和 5 次远处投影。按场景分别保存最近一次的分段中位数。重复运行前记录上一轮数值。下方手动命令的轮数可单独调整。
+
+```powershell
+python -B tests/lab.py dimension --game 26.3
+python -B tests/lab.py dimension-base --game 26.3
+python -B tests/lab.py dimension-no-fade --game 26.3
+python -B tests/lab.py dimension-fast
+python -m pip install Pillow
+python -B tests/lab.py dimension-visual
+```
+
+用 `dimension` 与 `dimension-fast` 交替计时。画面检查单独运行，截图开销会影响耗时。固定视角截取画面中部地形，与同次传送约 0.85 秒后的截图比较。差异较大或纹理缺失时保留失败截图供复核。这项抽样不能覆盖每个显示帧或所有光影组合。
+
+比较 `empty.total_ms` 和 `grid.total_ms` 检查投影开销。比较 `grid.load_ms` 与 `grid.terrain_ms` 区分数据恢复和地形等待。26.3 的玩家区块回调要求淡入可见度至少为 30%，默认时长 0.75 秒对应上传后约 225 毫秒。此等待包含在地形阶段内。26.1.2 没有对应回调，摘要省略 `section_ms`。
 
 从仓库根目录执行，先构建 0.5.1，保留 0.4.2 和 0.5.0 的 JAR。把 `$root` 改为测试根目录，依赖放在其 `dependencies` 子目录。每个进程使用新实例和固定种子，按顺序运行，避免多个客户端抢占资源。
 

@@ -1,4 +1,5 @@
 {
+  "litematica_fix.config.fastDimension": "Fast dimension changes",
   "litematica_fix.load.placement_failed": "Loaded %s but could not finish auto-placement. Check the placement list.",
   "litematica_fix.load.start": "Loading %s in the background. You can close this screen.",
   "litematica_fix.load.busy": "Still loading %s. Wait for it to finish.",

@@ -18,10 +18,13 @@ dependencies {
             new File(deps, "malilib-fabric-${game}-${mali}.jar"))
     runtimeOnly "net.fabricmc.fabric-api:fabric-api:${target.fabricApi}"
     def patch = file('../../mod.version').text.trim()
-    runtimeOnly files(providers.gradleProperty('probeJar').getOrElse("../../dist/litematica-fix-${patch}+mc${game}.jar"))
+    if (!project.hasProperty('withoutFix')) runtimeOnly files(providers.gradleProperty('probeJar').getOrElse("../../dist/litematica-fix-${patch}+mc${game}.jar"))
     if (shaders.isPresent()) runtimeOnly fileTree(shaders.get()) { include '*.jar' }
 }
 loom.runs.client {
+    if (project.hasProperty('dimensionVisual')) vmArg '-Dprobe.dimensionVisual=true'
+    if (project.hasProperty('fastDimension')) vmArg '-Dprobe.fastDimension=true'
+    if (project.hasProperty('withoutFix')) vmArg '-Dprobe.withoutFix=true'
     runDir instance.absolutePath
     if (project.hasProperty('restoreWorld')) vmArg "-Dprobe.restore=true"
     if (project.hasProperty('fixedWindow')) programArgs '--width', '854', '--height', '480'
@@ -56,6 +59,7 @@ tasks.named('runClient', JavaExec) {
         instance.mkdirs()
         def options = new File(instance, 'options.txt')
         if (!options.exists()) options.text = 'onboardAccessibility:false\npauseOnLostFocus:false\nrenderDistance:10\nsimulationDistance:5\ninactivityFpsLimit:"minimized"\nenableVsync:false\nmaxFps:260\n' +
-                (project.hasProperty('configChecks') ? 'tutorialStep:none\n' : '')
+                (project.hasProperty('configChecks') ? 'tutorialStep:none\n' : '') +
+                (project.hasProperty('noFade') ? 'chunkSectionFadeInTime:0.0\n' : '')
     }
 }

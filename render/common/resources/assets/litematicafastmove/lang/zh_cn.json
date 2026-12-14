@@ -1,4 +1,8 @@
 {
+  "litematicafastmove.config.name.fastDimension": "fastDimension",
+  "litematicafastmove.config.prettyName.fastDimension": "快速跨维度",
+  "litematicafastmove.config.comment.fastDimension": "跨维度加载期间上传的区块直接显示，正常探索时保留区块淡入。",
+
   "litematicafastmove.config.category": "--- Litematica Fast Move ---",
   "litematicafastmove.config.name.fastMoveEnabled": "fastMoveEnabled",
   "litematicafastmove.config.prettyName.fastMoveEnabled": "Fast Move：启用",

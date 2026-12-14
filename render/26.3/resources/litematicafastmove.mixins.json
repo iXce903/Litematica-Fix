@@ -4,6 +4,9 @@
   "compatibilityLevel": "JAVA_21",
   "client": [
     "FrustumAccessor",
+    "DimensionTransitionMixin",
+    "DimensionUploadMixin",
+    "DimensionTerrainMixin",
     "BlockModelCacheSchematicAccessor",
     "MixinBlockModelRendererSchematic",
     "MixinChunkRendererSchematicVbo",

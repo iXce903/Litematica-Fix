@@ -16,7 +16,10 @@ import psutil
 ROOT = Path(__file__).resolve().parents[1]
 GAMES = ('26.1.2', '26.2', '26.3')
 FULL = ('render', 'load', 'bench', 'server')
+FAST_JOBS = ('dimension-fast', 'dimension-visual')
+DIMENSIONS = ('dimension', 'dimension-base', 'dimension-no-fade', *FAST_JOBS)
 CHECKS = {
+    **{name: ('DIM PASS',) for name in DIMENSIONS},
     'ui': ('CONFIG_PROBE PASS',),
     'render': ('CONFIG_PROBE PASS', 'MESH_PROBE deferred six moves settled', 'SETTINGS_PROBE', 'Using shaderpack:'),
     'load': ('DIM PASS', 'LOAD_PROBE split regions', 'CONVERT malformed input rejected', 'CONVERT PASS'),
@@ -164,6 +167,51 @@ def metrics(text):
     return result
 
 
+def check_terrain(folder):
+    from PIL import Image, ImageChops, ImageStat
+
+    def terrain(path):
+        with Image.open(path) as image:
+            if image.size != (854, 480):
+                raise RuntimeError(f'Unexpected frame size {image.size}')
+            # Exclude the chat, hand and HUD. Compare a fixed downward camera with a settled frame.
+            return image.crop((160, 130, 660, 300)).convert('RGB')
+
+    worst = 0
+    for world in ('nether', 'overworld'):
+        for sample in (1, 2):
+            reference = terrain(folder/f'{world}{sample}-10.png')
+            if max(ImageStat.Stat(reference).stddev) < 6:
+                raise RuntimeError(f'No terrain detail in {world}{sample}')
+            for frame in range(10):
+                path = folder/f'{world}{sample}-{frame}.png'
+                current = terrain(path)
+                delta = ImageStat.Stat(ImageChops.difference(current, reference))
+                worst = max(worst, max(delta.mean))
+                # A half-missing Nether roof is dark like bedrock, but has no texture.
+                blank = any(max(ImageStat.Stat(current.crop((x, 0, x+100, 170))).stddev) < 6
+                            for x in range(0, 500, 100))
+                if max(delta.mean) > 30 or blank:
+                    raise RuntimeError(f'Terrain differs in {path.name}: {delta.mean}')
+    print(f'Terrain check passed: 40 frames, maximum mean channel difference {worst:.2f}', flush=True)
+
+
+def dimension_metrics(text):
+    rows = [dict(re.findall(r'(\w+)=(-?[\d.]+)', line))
+            for line in text.splitlines() if line.startswith('DIM sample=')]
+    if [(int(r['sample']), int(r['grid'])) for r in rows] != [(i, 1-i%2) for i in range(11)]:
+        raise RuntimeError('Incomplete or out-of-order dimension samples')
+    values = {}
+    for grid, prefix in [('0', 'empty'), ('1', 'grid')]:
+        for key in ('total','command','delivery','handler','load','read','create','add','packets','terrain','close','gc','section'):
+            samples = [float(r[key]) for r in rows[1:] if r['grid'] == grid]
+            # 26.1.2 polls directly and has no section callback.
+            if key == 'section' and min(samples) < 0:
+                continue
+            values[f'{prefix}.{key}_ms'] = statistics.median(samples)
+    return values
+
+
 def compare(new, old):
     warnings = {}
     for key, now in new.items():
@@ -226,6 +274,16 @@ def launch(base, cfg, game, job, args, deadline):
             common.append('-PrestoreWorld')
         if job == 'render':
             common += ['-PconfigAfterRender', '-ParmorFixture='+cfg['armor'], f"-PshaderMods={cfg['shaderMods']}/{game}"]
+        elif job in DIMENSIONS:
+            common += ['-PloadChecks','-PdimensionRounds=5']
+            if job == 'dimension-visual':
+                common.append('-PdimensionVisual')
+            if job in FAST_JOBS:
+                common.append('-PfastDimension')
+            if job == 'dimension-base':
+                common.append('-PwithoutFix')
+            if job == 'dimension-no-fade':
+                common.append('-PnoFade')
         elif job == 'load':
             common += ['-Psuite','-PloadChecks','-PrepeatLoad','-PdimensionRounds=5','-PconversionFixture='+cfg['storage']]
         else:
@@ -237,6 +295,16 @@ def launch(base, cfg, game, job, args, deadline):
         if check not in text:
             raise RuntimeError('Missing '+check)
     values = metrics(text)
+    if job in DIMENSIONS:
+        if job in FAST_JOBS and 'DIM fast=true' not in text:
+            raise RuntimeError('Fast transition not enabled')
+        if job == 'dimension-no-fade' and 'DIM fade=0.0' not in text:
+            raise RuntimeError('Fade setting not applied')
+        values = dimension_metrics(text)
+        if job == 'dimension-visual':
+            if 'DIM exploration fade verified' not in text:
+                raise RuntimeError('Missing exploration check')
+            check_terrain(client/'screenshots')
     if job == 'server' and game == '26.3' and 'metadata recovered before paste' not in text:
         raise RuntimeError('Missing handshake recovery')
     if job == 'load' and len(values) != 5:
@@ -263,8 +331,10 @@ def run(home, cfg, game, job, flags, timeout):
         old = json.loads(summary.read_text()) if summary.exists() else {}
         patch = (ROOT/'mod.version').read_text().strip()
         jar = ROOT/'dist'/f'litematica-fix-{patch}+mc{game}.jar'
-        digest = hashlib.sha256(jar.read_bytes()).hexdigest()
+        digest = None if job == 'dimension-base' else hashlib.sha256(jar.read_bytes()).hexdigest()
         context = {'restored': restored, 'game': game, 'job': job}
+        if job in DIMENSIONS:
+            context['fixture'] = hashlib.sha256((ROOT/'tests/fixtures/grid-256.litematic').read_bytes()).hexdigest()
         if job == 'load':
             with open(cfg['storage'], 'rb') as file:
                 context['fixture'] = hashlib.file_digest(file, 'sha256').hexdigest()
@@ -309,7 +379,9 @@ def main():
         for args in (['diff','--no-renames','--name-only',opts.base,'--'], ['ls-files','--others','--exclude-standard']):
             changes += subprocess.check_output(['git',*args], cwd=ROOT, encoding='utf8').splitlines()
     plan = {}
-    for game in opts.game or GAMES:
+    if opts.suite in FAST_JOBS and opts.game and set(opts.game) != {'26.3'}:
+        parser.error('Fast transitions require 26.3')
+    for game in opts.game or (('26.3',) if opts.suite in FAST_JOBS else GAMES):
         jobs = {'full': FULL, 'static': (), 'auto': select(changes, game)}.get(opts.suite, [opts.suite])
         if jobs:
             plan[game] = jobs
@@ -320,7 +392,7 @@ def main():
     home = managed(Path(cfg['root']).absolute())
     flags = ['--offline'] if opts.offline else []
     with lock(home):
-        if not opts.skip_build:
+        if not opts.skip_build and opts.suite != 'dimension-base':
             build = [*flags, '-PupstreamJars='+cfg['dependencies'], *[f':{g}:collectProbeJar' for g in plan]]
             with process(build, home/'build.log') as proc:
                 wait(proc, time.monotonic()+opts.timeout)
