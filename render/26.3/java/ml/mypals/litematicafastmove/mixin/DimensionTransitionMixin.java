@@ -18,6 +18,7 @@ abstract class DimensionTransitionMixin {
         if (!mc.isSameThread()) return;
         DimensionTransition.end();
         if (FastMoveConfig.FAST_DIMENSION.getBooleanValue() && mc.level != null
+                && mc.options.chunkSectionFadeInTime().get() > 0.0
                 && mc.level.dimension() != packet.commonPlayerSpawnInfo().dimension()) {
             DimensionTransition.begin();
         }

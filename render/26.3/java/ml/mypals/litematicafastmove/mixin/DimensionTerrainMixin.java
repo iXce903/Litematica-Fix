@@ -41,9 +41,9 @@ abstract class DimensionTerrainMixin {
         boolean terrain = false;
         for (RenderSection section : visibleSections) {
             BlockPos origin = section.getRenderOrigin();
-            if (Math.abs(origin.getX() + 8 - player.getX()) > 40
-                    || Math.abs(origin.getZ() + 8 - player.getZ()) > 40
-                    || Math.abs(origin.getY() + 8 - player.getY()) > 56) continue;
+            if (Math.abs(origin.getX() + 8 - player.getX()) > 24
+                    || Math.abs(origin.getZ() + 8 - player.getZ()) > 24
+                    || Math.abs(origin.getY() + 8 - player.getY()) > 40) continue;
             var mesh = section.getSectionMesh();
             if (mesh == CompiledSectionMesh.UNCOMPILED) {
                 fix$readyFrames = 0;
