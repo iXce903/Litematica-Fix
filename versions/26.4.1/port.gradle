@@ -1,0 +1,32 @@
+// Isolate source-compatible API renames from the older targets.
+def replacements = [
+    'schematic.OverlayRenderType': 'schematic.overlay.OverlayRenderType',
+    'schematic.BlockModelRendererSchematic': 'schematic.block.BlockModelRendererSchematic',
+    'schematic.FluidModelRendererSchematic': 'schematic.block.FluidModelRendererSchematic',
+    'schematic.BlockModelCacheSchematic': 'schematic.block.BlockModelCacheSchematic',
+    'schematic.ChunkCacheSchematic': 'schematic.cache.ChunkCacheSchematic',
+    'ChunkRenderDispatcherBuffers': 'ChunkRenderDispatcherBufferPack',
+    'DataManager.getClientTickStartTime()': 'DataManager.getInstance().getClientTickStartTime()',
+    'DataManager.getCreatePlacementOnLoad()': 'DataManager.getInstance().getCreatePlacementOnLoad()',
+    'KEY_T, 0, 0)': 'KEY_T, 0, 0, false)',
+    'KEY_F, 0, 0)': 'KEY_F, 0, 0, false)',
+    'GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta': 'GuiGraphicsExtractor graphics',
+    ', mouseX, mouseY, delta)': ')',
+    ', mouseX, mouseY)': ')'
+]
+def adapt = tasks.register('adaptSources', Sync) {
+    inputs.properties replacements
+    from(rootProject.file('src/main/java')) { exclude '**/SchematicLoadButtonMixin.java' }
+    from(rootProject.file('render/common/java')) { exclude '**/OverlayMeshBuilder.java' }
+    from(rootProject.file('render/26.2_26.3/java'))
+    from(rootProject.file('render/26.3/java')) {
+        exclude '**/Dimension*.java', '**/MixinLegacyTerrainFixUniform.java', '**/MixinLitematicaRenderer.java', '**/MeshSectionBuilder.java', '**/PlacementMeshRenderer.java', '**/MixinWorldRendererSchematic.java'
+    }
+    into layout.buildDirectory.dir('adapted')
+    filteringCharset = 'UTF-8'
+    filter { String line ->
+        replacements.each { before, after -> line = line.replace(before, after) }
+        line
+    }
+}
+sourceSets.main.java.setSrcDirs([adapt, rootProject.file('render/26.4.1/java')])

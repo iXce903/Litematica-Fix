@@ -1,8 +1,8 @@
-plugins { id 'net.fabricmc.fabric-loom' version '1.19.4' apply false }
+plugins { id 'net.fabricmc.fabric-loom' version '1.19.7' apply false }
 
 tasks.register('buildAndCollect', Copy) {
     group = 'build'
-    description = 'Builds each Minecraft target and collects the three client JARs.'
+    description = 'Builds each Minecraft target and collects the four client JARs.'
     dependsOn subprojects.collect { "${it.path}:build" }
     subprojects.each { target ->
         from(provider { target.tasks.named('jar').get().archiveFile.get().asFile })

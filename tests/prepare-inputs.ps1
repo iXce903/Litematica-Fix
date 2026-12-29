@@ -20,7 +20,7 @@ function Save-PinnedJar([string]$Name, [string]$Url) {
     }
 }
 
-foreach ($game in '26.1.2', '26.2', '26.3') {
+foreach ($game in '26.1.2', '26.2', '26.3', '26.4.1') {
     $target = ConvertFrom-StringData (Get-Content (Join-Path $PSScriptRoot "../versions/$game/gradle.properties") -Raw)
     $litematica = "litematica-fabric-$game-$($target.litematica).jar"
     $malilib = "malilib-fabric-$game-$($target.malilib).jar"
@@ -28,10 +28,14 @@ foreach ($game in '26.1.2', '26.2', '26.3') {
     $modmenu = "modmenu-$($target.modmenu).jar"
     Save-PinnedJar $litematica "https://cdn.modrinth.com/data/bEpr0Arc/versions/$($target.litematicaId)/$litematica"
     Save-PinnedJar $malilib "https://cdn.modrinth.com/data/GcWjdA9I/versions/$($target.malilibId)/$malilib"
-    Save-PinnedJar $servux "https://cdn.modrinth.com/data/zQhsx8KF/versions/$($target.servuxId)/$servux"
+    if ($target.servux) { Save-PinnedJar $servux "https://cdn.modrinth.com/data/zQhsx8KF/versions/$($target.servuxId)/$servux" }
     Save-PinnedJar $modmenu "https://cdn.modrinth.com/data/mOgUt4GM/versions/$($target.modmenuId)/$modmenu"
 
     $networking = "fabric-networking-api-v1-$($target.networking).jar"
+    if ($game -eq '26.4.1') {
+        Save-PinnedJar $networking "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-networking-api-v1/$($target.networking)/$networking"
+        continue
+    }
     $archive = [IO.Compression.ZipFile]::OpenRead((Join-Path $root $malilib))
     try {
         $path = Join-Path $root $networking

@@ -2,7 +2,7 @@
 
 适用于 Minecraft Java 版的 **Litematica 客户端补丁**。移动大型投影时复用已构建的网格，开启 Iris 光影时单独绘制投影，同时修复纯实体投影模型缺失和关闭实体同步后粘贴丢失容器物品的问题。
 
-**0.7.0 测试版 · Fabric · Minecraft 26.1.2 / 26.2 / 26.3**
+**0.7.0 测试版 · Fabric · Minecraft 26.1.2 / 26.2 / 26.3 / 26.4.1**
 
 [发布页面](https://github.com/iXce903/Litematica-Fix/releases) · [复测方法](tests/README.md) · [反馈问题](https://github.com/iXce903/Litematica-Fix/issues)
 
@@ -17,6 +17,7 @@
 | 26.1.2 | `litematica-fix-0.7.0+mc26.1.2.jar` | 0.27.15 | 0.28.13 |
 | 26.2 | `litematica-fix-0.7.0+mc26.2.jar` | 0.28.9 | 0.29.7 |
 | 26.3 | `litematica-fix-0.7.0+mc26.3.jar` | 0.29.2 | 0.30.3 |
+| 26.4.1 | `litematica-fix-0.7.0+mc26.4.1.jar` | 0.30.3 | 0.31.2 |
 
 <details>
 <summary>查看模组声明的前置版本范围</summary>
@@ -26,6 +27,7 @@
 | 26.1.2 | `>=0.27.11 <0.28.0-` | `>=0.28.10 <0.29.0-` |
 | 26.2 | `>=0.28.5 <0.29.0-` | `>=0.29.4 <0.30.0-` |
 | 26.3 | `>=0.29.0 <0.30.0-` | `>=0.30.1 <0.31.0-` |
+| 26.4.1 | `0.30.3` | `0.31.2` |
 
 Litematica 和 MaLiLib 还需满足彼此的版本要求。建议优先使用上方实测组合。较旧的 Litematica 缺少新转换接口时仍在后台读文件，数据转换交由对应版本的 Litematica 完成。
 
@@ -117,9 +119,11 @@ Servux 仅重试元数据协商，粘贴操作不会自动重发。
 
 ## 从源码构建
 
-三个版本共用 [测试框架](tests/README.md#统一入口)。用 `python -B tests/lab.py auto --plan` 查看本次修改涉及的测试，使用 `full` 运行完整回归。
+26.4.1 测试版使用 Litematica 0.30.3 的新区块绘制接口，内嵌适用于 26.4 的 EXIT 0.1.5。请使用上表指定的前置版本。该版本尚未验证 Iris 光影和 Servux 专用服。
 
-在项目根目录使用 JDK 25 运行 Gradle Wrapper，一次生成三个版本的 JAR，输出到 `dist/`。
+26.1.2、26.2 和 26.3 共用 [测试框架](tests/README.md#统一入口)。用 `python -B tests/lab.py auto --plan` 查看本次修改涉及的测试，使用 `full` 运行完整回归。
+
+在项目根目录使用 JDK 25 运行 Gradle Wrapper，一次生成四个版本的 JAR，输出到 `dist/`。
 
 ```powershell
 .\gradlew.bat buildAndCollect
@@ -132,11 +136,11 @@ Servux 仅重试元数据协商，粘贴操作不会自动重发。
 .\gradlew.bat buildAndCollect "-PupstreamJars=$PWD/.local/dependencies"
 ```
 
-三个版本共用 `src/main` 和 `render/common`。各版本的渲染适配代码按目录名加载，例如 `render/26.1.2_26.2` 由这两个版本共用。构建时无需克隆其他仓库。
+26.4.1 通过 `versions/26.4.1/port.gradle` 适配共享源码中的接口名称，独立渲染代码位于 `render/26.4.1`。四个版本共用 `src/main` 和 `render/common`。各版本的渲染适配代码按目录名加载，例如 `render/26.1.2_26.2` 由这两个版本共用。构建时无需克隆其他仓库。
 
 ## 致谢与许可
 
-- [Litefastica 1.0.2](https://github.com/hotpad100c/litematicafastmove) 由 Ryan100C 和 wwwzzzxxx 贡献，本项目在其基础上适配了快速移动和渲染逻辑。三个版本对应的上游提交依次为 `b811b04`、`da5237d`、`0bceded`。
+- [Litefastica 1.0.2](https://github.com/hotpad100c/litematicafastmove) 由 Ryan100C 和 wwwzzzxxx 贡献，本项目在其基础上适配了快速移动和渲染逻辑。前三个版本对应的上游提交依次为 `b811b04`、`da5237d`、`0bceded`。
 - [Emergency Exit 0.1.5](https://github.com/Shader-Escape/emergency-exit) 由 Ryan100C 开发，为投影提供独立的光影渲染通道。
 
 以上两个项目均采用 [CC0 1.0](docs/CC0-1.0.txt)。Litematica Fix 自有代码采用 [MIT 许可证](LICENSE)。

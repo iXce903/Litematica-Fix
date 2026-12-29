@@ -1,0 +1,98 @@
+package ml.mypals.litematicafastmove.mixin;
+
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
+import com.mojang.blaze3d.vertex.PoseStack;
+import fi.dy.masa.litematica.render.schematic.overlay.OverlayRenderType;
+import fi.dy.masa.litematica.render.schematic.WorldRendererSchematic;
+import ml.mypals.litematicafastmove.mesh.PlacementMeshManager;
+import ml.mypals.litematicafastmove.mesh.PlacementMeshRenderer;
+import ml.mypals.litematicafastmove.sync.PendingMoveTracker;
+import ml.mypals.litematicafastmove.config.FastMoveConfig;
+import net.minecraft.client.Camera;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.culling.Frustum;
+import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.state.level.LevelRenderState;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.util.profiling.ProfilerFiller;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+
+@Mixin(value = WorldRendererSchematic.class, remap = false)
+public class MixinWorldRendererSchematic {
+
+
+    @Inject(method = "drawBlockLayerGroup", at = @At("RETURN"))
+    private void drawTerrain(net.minecraft.client.renderer.LevelTargetBundle targets,
+                             net.minecraft.client.renderer.chunk.ChunkSectionLayerGroup group, CallbackInfo ci) {
+        PlacementMeshRenderer.drawTerrain((WorldRendererSchematic)(Object)this, targets.main.get(), group);
+    }
+
+    @Inject(method = "renderBlockOverlays", at = @At("RETURN"))
+    private void drawOverlays(Camera camera, ProfilerFiller profiler, CallbackInfo ci) {
+        for (var type : OverlayRenderType.values()) PlacementMeshRenderer.drawOverlays(type, camera);
+    }
+
+    @WrapOperation(method = "renderEntities", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/renderer/entity/EntityRenderDispatcher;submit(Lnet/minecraft/client/renderer/entity/state/EntityRenderState;Lnet/minecraft/client/renderer/state/level/CameraRenderState;DDDLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;)V"))
+    private void shiftPendingEntity(EntityRenderDispatcher dispatcher, EntityRenderState state, CameraRenderState cameraState,
+                                    double x, double y, double z, PoseStack matrices, SubmitNodeCollector queue, Operation<Void> original) {
+        if (PendingMoveTracker.hasAnyObjectShift()) {
+            Vec3 shift = PendingMoveTracker.getObjectShift(state.x, state.y, state.z);
+            if (shift != null) {
+                x += shift.x;
+                y += shift.y;
+                z += shift.z;
+            }
+        }
+        if (FastMoveConfig.within(FastMoveConfig.ENTITIES.getIntegerValue(), x, z))
+            original.call(dispatcher, state, cameraState, x, y, z, matrices, queue);
+    }
+
+    @Inject(method = "renderBlockEntities", at = @At(value = "INVOKE",
+            target = "Lcom/mojang/blaze3d/vertex/PoseStack;translate(DDD)V", shift = At.Shift.AFTER))
+    private void shiftPendingBlockEntity(Camera camera, Frustum frustum, PoseStack matrices, LevelRenderState renderStates,
+                                         SubmitNodeCollector queue, ProfilerFiller profiler, CallbackInfo ci,
+                                         @Local BlockEntityRenderState state) {
+        if (!PendingMoveTracker.hasAnyObjectShift()) return;
+
+        BlockPos pos = state.blockPos;
+        Vec3 shift = PendingMoveTracker.getObjectShift(pos.getX(), pos.getY(), pos.getZ());
+        if (shift != null) {
+            matrices.translate(shift.x, shift.y, shift.z);
+        }
+    }
+
+    @com.llamalad7.mixinextras.injector.v2.WrapWithCondition(method = "renderBlockEntities", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/renderer/blockentity/BlockEntityRenderDispatcher;submit(Lnet/minecraft/client/renderer/blockentity/state/BlockEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V"))
+    private boolean withinTileRange(net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher dispatcher,
+                                    BlockEntityRenderState state, PoseStack pose, SubmitNodeCollector queue,
+                                    CameraRenderState view, @Local(argsOnly = true) Camera camera) {
+        int range = FastMoveConfig.TILES.getIntegerValue();
+        if (range == 0) return true;
+        BlockPos pos = state.blockPos;
+        Vec3 shift = PendingMoveTracker.hasAnyObjectShift()
+                ? PendingMoveTracker.getObjectShift(pos.getX(), pos.getY(), pos.getZ()) : null;
+        return FastMoveConfig.within(range, pos.getX() + 0.5 + (shift == null ? 0 : shift.x) - camera.position().x,
+                pos.getZ() + 0.5 + (shift == null ? 0 : shift.z) - camera.position().z);
+    }
+
+    @Inject(method = "setupTerrain", at = @At("HEAD"))
+    private void captureFrustum(Camera camera, Frustum frustum, int frameCount, boolean playerSpectator, ProfilerFiller profiler, CallbackInfo ci) {
+        PlacementMeshRenderer.captureFrustum(frustum);
+    }
+
+    @Inject(method = "loadRenderers", at = @At("RETURN"))
+    private void onLoadRenderers(ProfilerFiller profiler, CallbackInfo ci) {
+        PlacementMeshManager.rebuildAll();
+    }
+}

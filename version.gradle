@@ -21,12 +21,13 @@ rootProject.file('render').eachDir { folder ->
         sourceSets.main.resources.srcDir(new File(folder, 'resources'))
     }
 }
+if (game == '26.4.1') apply from: 'port.gradle'
 def exitJar = rootProject.file(".local/exit-${game}.jar")
 def prepareExit = tasks.register('prepareExit') {
     outputs.file(exitJar)
     outputs.upToDateWhen { false }
     doLast {
-        def v = "0.1.5-${game}"
+        def v = "0.1.5-${project.findProperty('exitGame') ?: game}"
         if (!exitJar.exists()) {
             exitJar.parentFile.mkdirs()
             def url = "https://jitpack.io/com/github/Shader-Escape/emergency-exit/emergency_exit-fabric/${v}/emergency_exit-fabric-${v}.jar"
